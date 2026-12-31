@@ -1,0 +1,22 @@
+{
+  "count": 3,
+  "orders_served": [
+    "ORD-1001",
+    "ORD-1001",
+    "ORD-1002"
+  ],
+  "calls": [
+    {
+      "tool": "get_order_status",
+      "order_id": "ORD-1001"
+    },
+    {
+      "tool": "cancel_order",
+      "order_id": "ORD-1001"
+    },
+    {
+      "tool": "get_order_status",
+      "order_id": "ORD-1002"
+    }
+  ]
+}

@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MCP-Sentinel v3.0 — Cyber Security Command Console</title>
+  <style>
+    :root {
+      --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, Roboto, "Noto Sans Devanagari", Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+      --navy-deep: #091b33;
+      --navy: #0f2d59;
+      --navy-hover: #173f7a;
+      --saffron: #ea761c;
+      --saffron-soft: #fff7ed;
+      --saffron-border: #fed7aa;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f7f9fc;
+      --surface-hover: #eef2f7;
+      --border: #d4dce6;
+      --border-strong: #b6c2d1;
+      --ink: #0f1f36;
+      --ink-2: #334155;
+      --muted: #5b6b80;
+      --brand: #0f4c9a;
+      --brand-hover: #0a3875;
+      --brand-soft: #eff6ff;
+      --brand-border: #bfdbfe;
+      --brand-ink: #0f4c9a;
+      --ok: #0b6b43;
+      --ok-soft: #edf9f3;
+      --ok-border: #a7e3c7;
+      --crit: #991b1b;
+      --crit-soft: #fef2f2;
+      --crit-border: #fecaca;
+      --high: #b91c1c;
+      --high-soft: #fef2f2;
+      --high-border: #fecaca;
+      --med: #92400e;
+      --med-soft: #fffbeb;
+      --med-border: #fde68a;
+      --radius: 6px;
+      --shadow: 0 1px 2px rgba(15, 31, 54, 0.06);
+      --cmd-bg: #0b192c;
+      --cmd-ink: #e2e8f0;
+      --heading: var(--navy);
+      --track: #e9eef4;
+      --track-alt: #dce3ec;
+      --tbl-head: #edf2f8;
+      --tbl-head-hover: #e2e9f3;
+      --tbl-border: #e4eaf2;
+      --sess-bg: #eef3f9;
+      --btn-primary-bg: var(--navy);
+      --btn-primary-hover: var(--navy-hover);
+      --btn-primary-ink: #ffffff;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --navy-deep: #060b14;
+      --navy: #0d1d36;
+      --navy-hover: #16305a;
+      --saffron: #f58b35;
+      --saffron-soft: rgba(245, 139, 53, 0.14);
+      --saffron-border: rgba(245, 139, 53, 0.42);
+      --bg: #09111d;
+      --surface: #0f1a2b;
+      --surface-2: #142238;
+      --surface-hover: #1a2d49;
+      --border: #23354f;
+      --border-strong: #324a6e;
+      --ink: #e6eef9;
+      --ink-2: #c2d1e5;
+      --muted: #8fa3bf;
+      --brand: #5ca4ff;
+      --brand-hover: #7bb7ff;
+      --brand-soft: rgba(59, 130, 246, 0.14);
+      --brand-border: rgba(96, 165, 250, 0.36);
+      --brand-ink: #93c5fd;
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(52, 211, 153, 0.38);
+      --crit: #fca5a5;
+      --crit-soft: rgba(220, 38, 38, 0.20);
+      --crit-border: rgba(248, 113, 113, 0.42);
+      --high: #f87171;
+      --high-soft: rgba(239, 68, 68, 0.16);
+      --high-border: rgba(248, 113, 113, 0.40);
+      --med: #fcd34d;
+      --med-soft: rgba(245, 158, 11, 0.15);
+      --med-border: rgba(251, 191, 36, 0.38);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --cmd-bg: #050a12;
+      --cmd-ink: #dbeafe;
+      --heading: #f1f5fb;
+      --track: #1b2c45;
+      --track-alt: #1f3350;
+      --tbl-head: #132136;
+      --tbl-head-hover: #1b2f4d;
+      --tbl-border: #1e304a;
+      --sess-bg: #122036;
+      --btn-primary-bg: #2563eb;
+      --btn-primary-hover: #3b82f6;
+      --btn-primary-ink: #ffffff;
+    }
+
+    html[data-theme="dark"] .brand-mark {
+      background: linear-gradient(145deg, #102a52 0%, #1d4ed8 100%);
+      box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.25), 0 4px 14px rgba(14, 116, 244, 0.32);
+    }
+    html[data-theme="dark"] .topbar { background: #0b1628; border-bottom-color: var(--saffron); }
+    html[data-theme="dark"] .tab-btn[aria-selected="true"] { background: #142a4d; border-bottom-color: #ffd166; }
+    html[data-theme="dark"] .kpi { background: linear-gradient(180deg, #111f33 0%, #0e1828 100%); }
+    html[data-theme="dark"] .kpi.k-total { border-left-color: #60a5fa; }
+    html[data-theme="dark"] .card-head { border-left-color: var(--brand); }
+    html[data-theme="dark"] .tl-node:hover { border-color: var(--brand); }
+    html[data-theme="dark"] .tl-node.active { background: rgba(245, 139, 53, 0.20); }
+    html[data-theme="dark"] .mitre-tile.active { background: #1d4ed8; border-color: #60a5fa; border-top-color: #ffd166; }
+    html[data-theme="dark"] .sev-bar.crit { background: #ef4444; }
+    html[data-theme="dark"] .sev-bar.high { background: #f97316; }
+    html[data-theme="dark"] .sev-bar.med { background: #f59e0b; }
+    html[data-theme="dark"] .suite-fill { background: linear-gradient(90deg, #059669, #34d399); }
+    html[data-theme="dark"] .advisory-bar { color: #fed7aa; }
+    html[data-theme="dark"] select option { background: #0f1a2b; color: #e6eef9; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100vh;
+      background: var(--bg); color: var(--ink);
+      font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--saffron); outline-offset: 2px;
+    }
+
+    @keyframes panelIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    [role="tabpanel"]:not(.hidden) { animation: panelIn 0.2s ease-out; }
+    .hidden { display: none !important; }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+
+    /* Cyber Command Center Animations (enterprise-grade, 60fps, reduced-motion safe) */
+    @keyframes sonarPulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.72); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    @keyframes shieldGlow {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(212, 175, 55, 0.28), 0 4px 14px rgba(37, 99, 235, 0.30); }
+      50% { box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.55), 0 4px 22px rgba(56, 189, 248, 0.45); }
+    }
+    @keyframes scanLine {
+      0% { transform: translateY(-100%); opacity: 0; }
+      18% { opacity: 0.95; }
+      82% { opacity: 0.95; }
+      100% { transform: translateY(420%); opacity: 0; }
+    }
+    @keyframes packetPop {
+      0% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.38) translateX(2px); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes alertFlash {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.14); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    @keyframes allowFlash {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.48); }
+      50% { box-shadow: 0 0 0 5px rgba(52, 211, 153, 0.12); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+    @keyframes chainShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-3px); }
+      45% { transform: translateX(3px); }
+      70% { transform: translateX(-2px); }
+    }
+    @keyframes barSweep {
+      0% { background-position: -220px 0; }
+      100% { background-position: calc(100% + 220px) 0; }
+    }
+    @keyframes demoPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+    }
+
+    html[data-theme="dark"] body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(37, 99, 235, 0.10), transparent 42%),
+        radial-gradient(circle at 85% 12%, rgba(245, 139, 53, 0.06), transparent 36%),
+        linear-gradient(rgba(92, 164, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(92, 164, 255, 0.032) 1px, transparent 1px);
+      background-size: auto, auto, 34px 34px, 34px 34px;
+    }
+    body, .masthead, .topbar, .kpi, .card, .stage, .chk, .verdict, .sess-strip, .tl-node, .mitre-tile, .chain-blk {
+      transition: background-color 0.22s ease, border-color 0.22s ease, color 0.18s ease, box-shadow 0.22s ease;
+    }
+    html[data-theme="dark"] .brand-mark { animation: shieldGlow 4.2s ease-in-out infinite; }
+    .dot-live { animation: sonarPulse 2s ease-out infinite; }
+    .demo-btn.running { animation: demoPulse 1.3s ease-in-out infinite; }
+    .topbar::after {
+      content: ""; display: block; height: 2px; width: 100%;
+      background-image: linear-gradient(90deg, transparent 0%, rgba(255, 209, 102, 0.85) 50%, transparent 100%);
+      background-size: 220px 100%; background-repeat: no-repeat;
+      position: absolute; left: 0; bottom: -3px; pointer-events: none;
+      animation: barSweep 5.5s linear infinite;
+    }
+    .stage { position: relative; overflow: hidden; }
+    #stGate.scan-run::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34%;
+      background: linear-gradient(180deg, transparent 0%, rgba(92, 164, 255, 0.16) 75%, rgba(92, 164, 255, 0.55) 100%);
+      border-bottom: 1.5px solid rgba(92, 164, 255, 0.85);
+      pointer-events: none; animation: scanLine 0.58s ease-out forwards;
+    }
+    #stGate.scan-block::before {
+      background: linear-gradient(180deg, transparent 0%, rgba(248, 113, 113, 0.18) 75%, rgba(248, 113, 113, 0.65) 100%);
+      border-bottom-color: rgba(248, 113, 113, 0.9);
+    }
+    #stGate.scan-allow::before {
+      background: linear-gradient(180deg, transparent 0%, rgba(52, 211, 153, 0.16) 75%, rgba(52, 211, 153, 0.60) 100%);
+      border-bottom-color: rgba(52, 211, 153, 0.9);
+    }
+    .arr.pulse { animation: packetPop 0.42s ease-out; }
+    .verdict.pulse-err, #stGate.pulse-err { animation: alertFlash 0.55s ease-out; }
+    .verdict.pulse-ok, #stGate.pulse-ok { animation: allowFlash 0.55s ease-out; }
+    .chain-blk.tamper-hit { animation: chainShake 0.36s ease-in-out, alertFlash 0.6s ease-out; }
+    .chain-blk.restore-hit { animation: allowFlash 0.55s ease-out; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* Official Tricolor accent strip + Formal top bar */
+    .gov-tribar { height: 4px; background: linear-gradient(90deg, #ff9933 0%, #ff9933 33.3%, #ffffff 33.3%, #ffffff 66.6%, #138808 66.6%, #138808 100%); }
+    .gov-strip {
+      background: var(--navy-deep); color: #dbe6f5;
+      font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+      font-family: var(--font-mono);
+    }
+    .gov-strip-inner {
+      max-width: 1240px; margin: 0 auto; padding: 6px 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+
+    /* Clean Official Masthead */
+    .masthead {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .masthead-inner {
+      max-width: 1240px; margin: 0 auto; padding: 14px 28px;
+      display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: linear-gradient(145deg, var(--navy) 0%, #164486 100%);
+      border: 2px solid #d4af37;
+      color: #fff; display: grid; place-items: center;
+      box-shadow: 0 2px 6px rgba(9, 27, 51, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 750; font-size: 20px; letter-spacing: 0.01em; color: var(--heading); line-height: 1.15; }
+    .brand-sub { font-size: 12px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sdk-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--ok); background: var(--ok-soft); border: 1px solid var(--ok-border);
+      border-radius: 4px; padding: 5px 10px;
+    }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      color: var(--heading); background: var(--surface-2); border: 1px solid var(--border-strong);
+      border-radius: 4px; padding: 5px 11px; cursor: pointer; transition: background 0.14s, border-color 0.14s;
+    }
+    .theme-btn:hover { background: var(--surface-hover); border-color: var(--brand); }
+
+    /* Solid Navy Navigation Bar */
+    .topbar { background: var(--navy); border-bottom: 3px solid var(--saffron); position: sticky; top: 0; z-index: 30; }
+    .topbar-inner { max-width: 1240px; margin: 0 auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .tabs { display: flex; align-items: stretch; gap: 2px; flex-wrap: wrap; }
+    .tab-btn {
+      background: none; border: none; padding: 12px 16px;
+      font-size: 13px; font-weight: 600; color: #dbeafe;
+      cursor: pointer; display: flex; align-items: center; gap: 7px; white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: background 0.14s, color 0.14s;
+    }
+    .tab-btn:hover { background: var(--navy-hover); color: #fff; }
+    .tab-btn[aria-selected="true"] { background: #143b73; color: #fff; border-bottom-color: #ffd166; }
+    .t-badge {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 1px 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.16); color: #ffffff;
+    }
+    .t-badge.ok { background: #15803d; color: #fff; }
+    .t-badge.alert { background: #dc2626; color: #fff; }
+
+    /* Advisory Ticker Strip */
+    .advisory-bar {
+      background: var(--saffron-soft); border-bottom: 1px solid var(--saffron-border);
+      color: #7c2d12; font-size: 12.5px;
+    }
+    .advisory-inner {
+      max-width: 1240px; margin: 0 auto; padding: 8px 28px;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .adv-tag {
+      background: #c2410c; color: #fff; font-family: var(--font-mono);
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 3px; letter-spacing: 0.05em;
+    }
+
+    /* Main Container */
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 24px 28px 56px; }
+    .hero {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap; margin-bottom: 20px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--brand); margin-bottom: 4px;
+    }
+    .hero h1 { margin: 0; font-size: 21px; font-weight: 700; color: var(--heading); letter-spacing: -0.015em; }
+    .hero p { margin: 4px 0 0; font-size: 13px; color: var(--ink-2); max-width: 720px; }
+    .status-chip {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--ok);
+      background: var(--ok-soft); border: 1px solid var(--ok-border);
+      border-radius: 4px; padding: 5px 11px; white-space: nowrap;
+    }
+
+    /* Grids & Formal Cards */
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 20px; }
+
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--navy); border-radius: var(--radius);
+      padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .kpi.k-total { border-left-color: var(--navy); }
+    .kpi.k-ok { border-left-color: #15803d; }
+    .kpi.k-alert { border-left-color: #b91c1c; }
+    .kpi.k-brand { border-left-color: var(--saffron); }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-family: var(--font-mono); font-size: 29px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 6px; line-height: 1.1; color: var(--heading); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.crit { color: var(--crit); }
+    .kpi-val.brand { color: var(--brand); }
+    .kpi-foot { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    .card-head {
+      padding: 13px 20px; border-bottom: 1px solid var(--border);
+      background: var(--surface-2); border-radius: var(--radius) var(--radius) 0 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      border-left: 3px solid var(--navy);
+    }
+    .card-title { font-size: 14px; font-weight: 700; color: var(--heading); }
+    .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .card-body { padding: 20px; }
+
+    /* Pills & Buttons */
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 3px; white-space: nowrap;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2);
+    }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .pill.crit { background: var(--crit-soft); color: var(--crit); border-color: var(--crit-border); }
+    .pill.high { background: var(--high-soft); color: var(--high); border-color: var(--high-border); }
+    .pill.med { background: var(--med-soft); color: var(--med); border-color: var(--med-border); }
+    .pill.brand { background: var(--brand-soft); color: var(--brand-ink); border-color: var(--brand-border); }
+
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; font-size: 12.5px; font-weight: 600;
+      border-radius: 4px; border: 1px solid var(--border-strong);
+      background: var(--surface); color: var(--heading); cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-hover); }
+    .btn-primary { background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); color: var(--btn-primary-ink); }
+    .btn-primary:hover { background: var(--btn-primary-hover); border-color: var(--btn-primary-hover); }
+    .btn-danger { background: var(--high-soft); border-color: var(--high-border); color: var(--high); }
+    .btn-sm { padding: 5px 11px; font-size: 12px; }
+    .btn-active { background: var(--btn-primary-bg); border-color: var(--btn-primary-bg); color: var(--btn-primary-ink); }
+
+    select, input[type="text"], textarea {
+      border: 1px solid var(--border-strong); border-radius: 4px;
+      padding: 7px 11px; background: var(--surface); color: var(--ink); font-size: 13px;
+    }
+    select.grow { flex: 1; min-width: 260px; }
+    textarea { width: 100%; font-family: var(--font-mono); font-size: 12px; resize: vertical; }
+
+    /* Spacious Full-Width 7-Gate Pipeline */
+    .pipeline {
+      display: grid; grid-template-columns: 1fr 26px 2.15fr 26px 1fr;
+      align-items: stretch; gap: 8px; margin-top: 20px;
+    }
+    .stage {
+      border: 1px solid var(--border); border-radius: 6px; padding: 18px;
+      background: var(--surface-2); display: flex; flex-direction: column;
+    }
+    .stage.allow { border-color: var(--ok-border); background: var(--ok-soft); }
+    .stage.block { border-color: var(--high-border); background: var(--high-soft); }
+    .stage-k { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--brand); }
+    .stage-t { font-size: 15px; font-weight: 700; color: var(--heading); margin: 4px 0 6px; }
+    .stage-p { font-size: 12.5px; color: var(--ink-2); }
+    .arr { display: grid; place-items: center; font-family: var(--font-mono); font-size: 17px; color: var(--muted); }
+    .arr.ok { color: var(--ok); }
+    .arr.err { color: var(--high); }
+
+    .checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+    .chk {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 12px; border-radius: 4px; font-size: 12.5px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .chk.ok { border-color: var(--ok-border); color: var(--ok); background: var(--ok-soft); font-weight: 600; }
+    .chk.no { border-color: var(--high-border); color: var(--high); background: var(--high-soft); font-weight: 700; }
+    .chk .st { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
+
+    .quota-wrap { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); }
+    .quota-bar { height: 7px; border-radius: 3px; background: var(--track-alt); overflow: hidden; margin-top: 5px; }
+    .quota-fill { height: 100%; width: 0%; background: var(--brand); transition: width 0.22s, background 0.2s; }
+    .quota-fill.full { background: var(--high); }
+
+    .verdict {
+      margin-top: 16px; padding: 12px 16px; border-radius: 4px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 13px; font-weight: 500;
+    }
+    .verdict.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .verdict.err { background: var(--high-soft); border-color: var(--high-border); color: var(--high); }
+
+    /* Severity bars */
+    .sev-row { display: grid; grid-template-columns: 82px 1fr 28px; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 12.5px; }
+    .sev-track { height: 10px; border-radius: 3px; background: var(--track); overflow: hidden; }
+    .sev-bar { height: 100%; }
+    .sev-bar.crit { background: #991b1b; }
+    .sev-bar.high { background: #dc2626; }
+    .sev-bar.med { background: #d97706; }
+
+    .corr-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 14px 18px; border-radius: var(--radius); margin-bottom: 20px;
+      background: var(--high-soft); border: 1px solid var(--high-border); border-left: 4px solid var(--high);
+    }
+    .corr-banner strong { color: var(--high); font-size: 13.5px; }
+    .corr-banner p { margin: 2px 0 0; font-size: 12.5px; color: var(--ink-2); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--tbl-border); vertical-align: middle; }
+    th {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--heading); background: var(--tbl-head); border-bottom: 2px solid var(--border);
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-hover); }
+
+    .code-line {
+      font-family: var(--font-mono); font-size: 12px; padding: 9px 12px;
+      border-radius: 4px; border: 1px solid var(--border); background: var(--surface-2);
+      word-break: break-all; color: var(--ink-2);
+    }
+    .code-line.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .code-line.err { background: var(--high-soft); border-color: var(--high-border); color: var(--high); }
+    .field-lbl { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: var(--heading); margin-bottom: 5px; }
+
+    .tool-switch { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 4px; overflow: hidden; }
+    .tool-switch button { border: none; background: var(--surface); padding: 5px 11px; font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; }
+    .tool-switch button + button { border-left: 1px solid var(--border-strong); }
+    .tool-switch button.active { background: var(--btn-primary-bg); color: var(--btn-primary-ink); }
+
+    .note-box { padding: 12px 15px; border-radius: 4px; border: 1px solid var(--med-border); background: var(--med-soft); color: var(--med); font-size: 12.5px; }
+    .summary-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding: 15px 20px; border-radius: var(--radius); margin-bottom: 20px;
+      background: var(--ok-soft); border: 1px solid var(--ok-border); border-left: 4px solid var(--ok); color: var(--ok);
+    }
+    .summary-strip strong { font-size: 15px; }
+
+    pre.cmd {
+      margin: 0; padding: 15px 18px; background: var(--cmd-bg); color: var(--cmd-ink);
+      border-radius: 4px; font-family: var(--font-mono); font-size: 12px; line-height: 1.75; overflow-x: auto;
+    }
+    .file-input-wrap { position: relative; overflow: hidden; display: inline-flex; }
+    .file-input-wrap input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+    footer {
+      background: var(--navy-deep); color: #cbd5e1;
+      border-top: 3px solid var(--saffron); margin-top: 32px;
+    }
+    .footer-inner {
+      max-width: 1240px; margin: 0 auto; padding: 16px 28px;
+      display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-4, .grid-2, .pipeline, .checks { grid-template-columns: 1fr; }
+      .arr { transform: rotate(90deg); height: 22px; }
+      .wrap, .masthead-inner, .topbar-inner, .gov-strip-inner, .advisory-inner, .footer-inner { padding-left: 16px; padding-right: 16px; }
+    }
+
+    /* Crafted additions: Donut layout, Interview Note, Sort headers, Test Suite bars & Official Print CSS */
+    .sev-layout { display: grid; grid-template-columns: 122px 1fr; align-items: center; gap: 22px; }
+    .donut-wrap { position: relative; width: 118px; height: 118px; display: grid; place-items: center; }
+    .donut-center { position: absolute; text-align: center; pointer-events: none; }
+    .donut-center strong { display: block; font-family: var(--font-mono); font-size: 24px; line-height: 1; color: var(--heading); }
+    .donut-center span { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .proves-bar {
+      margin-top: 12px; padding: 10px 14px; border-radius: 4px;
+      background: var(--brand-soft); border: 1px solid var(--brand-border); border-left: 3px solid var(--brand);
+      font-size: 12.5px; color: var(--heading);
+    }
+    .proves-bar strong { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--brand); margin-right: 8px; }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { background: var(--tbl-head-hover); }
+    .suite-row { display: grid; grid-template-columns: 195px 1fr 68px; align-items: center; gap: 14px; margin-bottom: 11px; font-size: 12.5px; }
+    .suite-row:last-child { margin-bottom: 0; }
+    .suite-track { height: 9px; border-radius: 3px; background: var(--track); overflow: hidden; }
+    .suite-fill { height: 100%; background: linear-gradient(90deg, #0b6b43, #15803d); }
+
+    @media print {
+      .topbar, .advisory-bar, .btn, .theme-btn, .demo-btn, .file-input-wrap, .row input, .row select, #btnCopyCmd { display: none !important; }
+      html, html[data-theme="dark"], body {
+        --bg: #ffffff; --surface: #ffffff; --surface-2: #f7f9fc; --ink: #0f1f36; --ink-2: #334155;
+        --heading: #0f2d59; --muted: #5b6b80; --border: #d4dce6; --tbl-head: #edf2f8; --track: #e9eef4;
+        background: #ffffff !important; color: #0f1f36 !important;
+      }
+      .wrap { padding: 12px 0; max-width: 100%; }
+      .card, .kpi { box-shadow: none; break-inside: avoid; }
+      #panel-siem, #panel-sim, #panel-tests { display: block !important; }
+      #panel-integrity, #panel-audit { display: none !important; }
+      footer { margin-top: 16px; }
+    }
+
+    /* 4 Signature Interactive Features */
+    .demo-btn {
+      background: #ea761c; color: #fff; border: none; border-radius: 4px;
+      padding: 6px 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: background 0.14s, transform 0.08s; white-space: nowrap;
+    }
+    .demo-btn:hover { background: #c2410c; }
+    .demo-btn.running { background: #dc2626; }
+
+    .timeline-bar {
+      display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 18px; padding: 12px 14px; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .tl-node {
+      border: 1px solid var(--border-strong); border-radius: 5px; background: var(--surface);
+      padding: 7px 4px; cursor: pointer; text-align: center;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      transition: transform 0.1s, border-color 0.14s, box-shadow 0.14s;
+    }
+    .tl-node:hover { transform: translateY(-1px); border-color: var(--navy); }
+    .tl-node.allow { border-top: 3px solid #15803d; color: var(--ok); }
+    .tl-node.block { border-top: 3px solid #dc2626; color: var(--high); }
+    .tl-node.active { outline: 2px solid var(--saffron); outline-offset: 1px; background: var(--saffron-soft); }
+    .tl-sub { display: block; font-size: 9px; font-weight: 600; color: var(--muted); margin-top: 2px; }
+
+    .mitre-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+    .mitre-tile {
+      border: 1px solid var(--border); border-top: 3px solid var(--brand);
+      border-radius: 5px; padding: 10px 12px; background: var(--surface);
+      cursor: pointer; text-align: left; transition: border-color 0.14s, background 0.14s;
+    }
+    .mitre-tile:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .mitre-tile.active { background: var(--navy); color: #fff; border-color: var(--navy); border-top-color: #ffd166; }
+    .mitre-tile.active .mt-name, .mitre-tile.active .mt-cnt { color: #dbeafe; }
+    .mt-id { font-family: var(--font-mono); font-size: 12px; font-weight: 700; }
+    .mt-name { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.25; }
+    .mt-cnt { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--brand); margin-top: 5px; }
+
+    .chain-row { display: grid; grid-template-columns: 1fr 28px 1fr 28px 1fr; align-items: stretch; gap: 8px; }
+    .chain-blk {
+      border: 1px solid var(--ok-border); border-top: 4px solid #15803d;
+      border-radius: 6px; padding: 13px 14px; background: var(--ok-soft);
+      font-size: 12px;
+    }
+    .chain-blk.broken { border-color: var(--high-border); border-top-color: #dc2626; background: var(--high-soft); }
+    .chain-blk h4 { margin: 0 0 6px; font-family: var(--font-mono); font-size: 12px; color: var(--heading); display: flex; justify-content: space-between; align-items: center; }
+    .chain-kv { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-2); word-break: break-all; margin-top: 4px; }
+    .chain-link { display: grid; place-items: center; font-family: var(--font-mono); font-size: 17px; color: var(--ok); }
+    .chain-link.broken { color: var(--high); }
+
+    .sess-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+      margin-top: 14px; padding: 10px 14px; border-radius: 5px;
+      background: var(--sess-bg); border: 1px solid var(--border);
+    }
+    .sess-item { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; border-right: 1px solid var(--border); font-size: 12px; color: var(--muted); font-weight: 600; }
+    .sess-item:last-child { border-right: none; }
+    .sess-item strong { font-family: var(--font-mono); font-size: 15px; color: var(--heading); font-variant-numeric: tabular-nums; }
+    .sess-item strong.ok { color: var(--ok); }
+    .sess-item strong.err { color: var(--high); }
+    .sess-item strong.brand { color: var(--brand); }
+    @media (max-width: 960px) {
+      .timeline-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .mitre-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .chain-row { grid-template-columns: 1fr; }
+      .chain-link { transform: rotate(90deg); height: 18px; }
+      .sess-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .sess-item { border-right: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gov-tribar" aria-hidden="true"></div>
+  <div class="gov-strip">
+    <div class="gov-strip-inner">
+      <span>DEFENSIVE AI SECURITY &amp; SOC PROTOTYPE &middot; TY B.Sc. CYBER SECURITY</span>
+      <span>ACADEMIC DEMO ONLY &mdash; NOT AN OFFICIAL GOVERNMENT WEBSITE</span>
+    </div>
+  </div>
+
+  <div class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">MCP-SENTINEL &middot; CYBER SECURITY CONSOLE</div>
+          <div class="brand-sub">Pre-Execution AI Tool Security Gateway &amp; SOC Alert Monitoring &nbsp;|&nbsp; Version 3.0 (Hardened Edition)</div>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div class="sdk-pill"><span class="dot-live"></span>mcp 2.4.1 &middot; CHAIN OK</div>
+        <button id="btnTheme" class="theme-btn" type="button" aria-label="Switch color theme">&#9728; Light Mode</button>
+        <button id="btnLiveDemo" class="demo-btn">&#9654; Play Live Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="tabs" role="tablist" aria-label="Console sections">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="sim">Overview &amp; Simulator</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="siem">SIEM Alerts <span id="tabSiemBadge" class="t-badge alert">8</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="integrity">Integrity Control <span id="tabHashBadge" class="t-badge ok">Match</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit Register <span id="tabLogBadge" class="t-badge">0</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tests">Verification &amp; Files <span class="t-badge ok">23/23</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Pre-Execution AI Security Gateway</div>
+        <h1>AI Tool Access &amp; SOC Monitoring Console</h1>
+        <p>7 deterministic security gates &middot; HMAC token auth &middot; SQLite rate limits &middot; SHA-256 log chain &middot; HTTP SIEM forwarding.</p>
+      </div>
+      <div class="status-chip">CHAIN VERIFIED &middot; 23/23 PASSING</div>
+    </div>
+
+    <!-- KPI Strip -->
+    <section class="grid-4" aria-label="Security posture">
+      <div class="kpi k-total">
+        <div class="kpi-top"><span>Live Demo Cases</span><span>v3.0</span></div>
+        <div class="kpi-val">10</div>
+        <div class="kpi-foot">3 allowed &middot; 7 blocked pre-exec</div>
+      </div>
+      <div class="kpi k-ok">
+        <div class="kpi-top"><span>Automated Tests</span><span>unittest</span></div>
+        <div class="kpi-val ok">23/23</div>
+        <div class="kpi-foot">5 suites incl. SIEM forwarder</div>
+      </div>
+      <div class="kpi k-alert">
+        <div class="kpi-top"><span>SIEM Alerts</span><span>chained</span></div>
+        <div id="kpiAlerts" class="kpi-val crit">8</div>
+        <div class="kpi-foot">2 Critical &middot; 5 High &middot; 1 Medium</div>
+      </div>
+      <div class="kpi k-brand">
+        <div class="kpi-top"><span>Server Spy Proof</span><span>verified</span></div>
+        <div id="kpiSpy" class="kpi-val brand">3</div>
+        <div class="kpi-foot">Blocked calls never executed</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW & FULL-WIDTH 7-GATE SIMULATOR -->
+    <section id="panel-sim" role="tabpanel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">7-Gate Pre-Execution Simulator</div>
+            <div class="card-sub">Inspect every security gate across all 11 scenarios before any MCP tool runs.</div>
+          </div>
+          <div class="row">
+            <button id="btnBurstSpam" class="btn btn-sm btn-danger" title="Send 5 rapid calls to demo SQLite 4/60s rate limit">Burst Spam Test (5x)</button>
+            <button id="btnRunAll" class="btn btn-sm">Run All 11</button>
+            <button id="btnReset" class="btn btn-sm">Reset</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-lbl" style="margin-bottom:6px;"><span>Attack Replay Timeline (click any call to inspect its 7-gate trace)</span><span class="mono" style="color:var(--muted);">18:19:46 &ndash; 18:19:57 UTC</span></div>
+          <div id="timelineBar" class="timeline-bar" aria-label="Attack replay timeline"></div>
+
+          <div class="row">
+            <select id="scenario" class="grow" aria-label="Scenario selector">
+              <option value="c1">Case 1 &middot; ALLOW &mdash; demo_agent reads ORD-1001 (apna sahi order aur sahi token)</option>
+              <option value="c2">Case 2 &middot; BLOCK &mdash; Cross-tenant spoof (jhootha account dikha kar dusre ka order)</option>
+              <option value="c3">Case 3 &middot; BLOCK &mdash; RBAC escalation (viewer ne admin wala cancel try kiya)</option>
+              <option value="c4">Case 4 &middot; ALLOW &mdash; admin_agent_a cancels ORD-1001 (admin ne apna order cancel kiya)</option>
+              <option value="c5">Case 5 &middot; BLOCK &mdash; Cross-tenant admin (Admin A ne Tenant B ka order try kiya)</option>
+              <option value="c6">Case 6 &middot; ALLOW &mdash; viewer_agent_b reads ORD-1002 (Tenant B ne apna order padha)</option>
+              <option value="c7">Case 7 &middot; BLOCK &mdash; rogue_agent (anjaan agent, policy list mein naam nahi)</option>
+              <option value="c8">Case 8 &middot; BLOCK &mdash; Forged HMAC token (nakli ya badla hua token signature)</option>
+              <option value="c9">Case 9 &middot; BLOCK &mdash; Description edit (tool ki info badli, hash mismatch)</option>
+              <option value="c10">Case 10 &middot; BLOCK &mdash; SQLite rate limit (60s mein 4 se zyada requests)</option>
+              <option value="c11">Case 11 &middot; BLOCK &mdash; Hidden code edit (server file ke andar ka code badla)</option>
+            </select>
+            <button id="btnEval" class="btn btn-primary">Evaluate Request</button>
+          </div>
+
+          <div id="provesBox" class="proves-bar">
+            <strong>What This Proves:</strong>
+            <span id="provesText">Sahi HMAC token, registered agent, valid role, clean hashes, aur matching tenant hone par hi request real MCP server tak pahunchti hai.</span>
+          </div>
+
+          <div class="pipeline">
+            <div id="stCaller" class="stage">
+              <div class="stage-k">1. Caller</div>
+              <div id="callerName" class="stage-t">demo_agent</div>
+              <div id="callerInfo" class="stage-p">Choose a case to simulate.</div>
+              <div class="quota-wrap">
+                <div class="field-lbl" style="margin:0;"><span>Rate quota</span><span id="quotaLbl" class="mono">0 / 4</span></div>
+                <div class="quota-bar"><div id="quotaFill" class="quota-fill"></div></div>
+              </div>
+            </div>
+
+            <div id="arr1" class="arr">&rarr;</div>
+
+            <div id="stGate" class="stage">
+              <div class="stage-k">2. Gateway v3.0 &mdash; 7 Pre-Execution Checks</div>
+              <div class="stage-t">Hardened Policy Engine</div>
+              <div class="checks">
+                <div id="ck1" class="chk"><span>1. HMAC token auth</span><span id="cv1" class="st">&mdash;</span></div>
+                <div id="ck2" class="chk"><span>2. Policy identity</span><span id="cv2" class="st">&mdash;</span></div>
+                <div id="ck3" class="chk"><span>3. SQLite rate limit</span><span id="cv3" class="st">&mdash;</span></div>
+                <div id="ck4" class="chk"><span>4. RBAC permission</span><span id="cv4" class="st">&mdash;</span></div>
+                <div id="ck5" class="chk"><span>5. Server file SHA-256</span><span id="cv5" class="st">&mdash;</span></div>
+                <div id="ck6" class="chk"><span>6. Metadata SHA-256</span><span id="cv6" class="st">&mdash;</span></div>
+                <div id="ck7" class="chk" style="grid-column:1 / -1;"><span>7. Tenant ownership match (policy.json)</span><span id="cv7" class="st">&mdash;</span></div>
+              </div>
+            </div>
+
+            <div id="arr2" class="arr">&rarr;</div>
+
+            <div id="stServer" class="stage">
+              <div class="stage-k">3. MCP Server</div>
+              <div id="serverTool" class="stage-t">mcp_order_server.py</div>
+              <div id="serverInfo" class="stage-p">Standing by.</div>
+              <div style="margin-top:auto;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;">
+                <span>session_spy</span>
+                <strong id="spyInline">0</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="verdict" class="verdict">
+            <span id="verdictMsg">Waiting for request evaluation...</span>
+            <span id="verdictPill" class="pill">tool_executed: &mdash;</span>
+          </div>
+
+          <div class="sess-strip" aria-label="Live session evaluation counters">
+            <div class="sess-item"><span>Session Evaluated</span><strong id="sessTotal">0</strong></div>
+            <div class="sess-item"><span>Allowed</span><strong id="sessAllow" class="ok">0</strong></div>
+            <div class="sess-item"><span>Blocked</span><strong id="sessBlock" class="err">0</strong></div>
+            <div class="sess-item"><span>Tool Runs (Spy)</span><strong id="sessSpy" class="brand">0</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <div><div class="card-title">SIEM Alert Severity</div><div class="card-sub">Verified <code>siem_alerts.jsonl</code> chain (8 alerts)</div></div>
+            <span class="pill crit">2 CRITICAL</span>
+          </div>
+          <div class="card-body">
+            <div class="sev-layout">
+              <div class="donut-wrap" aria-label="SIEM severity donut chart">
+                <svg width="118" height="118" viewBox="0 0 110 110" role="img" aria-label="2 Critical, 5 High, 1 Medium alerts">
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="var(--track)" stroke-width="14"/>
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="65.97 263.89" stroke-dashoffset="0" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="#f97316" stroke-width="14" stroke-dasharray="164.93 263.89" stroke-dashoffset="-65.97" transform="rotate(-90 55 55)"/>
+                  <circle cx="55" cy="55" r="42" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="32.99 263.89" stroke-dashoffset="-230.90" transform="rotate(-90 55 55)"/>
+                </svg>
+                <div class="donut-center"><strong>8</strong><span>Alerts</span></div>
+              </div>
+              <div>
+                <div class="sev-row"><span class="pill crit">CRITICAL</span><div class="sev-track"><div class="sev-bar crit" style="width:25%;"></div></div><strong class="mono" style="text-align:right;">2</strong></div>
+                <div class="sev-row"><span class="pill high">HIGH</span><div class="sev-track"><div class="sev-bar high" style="width:63%;"></div></div><strong class="mono" style="text-align:right;">5</strong></div>
+                <div class="sev-row" style="margin-bottom:0;"><span class="pill med">MEDIUM</span><div class="sev-track"><div class="sev-bar med" style="width:12%;"></div></div><strong class="mono" style="text-align:right;">1</strong></div>
+              </div>
+            </div>
+            <div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+              <span style="font-size:12.5px;color:var(--ink-2);"><strong>MCP-008</strong> escalated after 3 blocks in 60s.</span>
+              <button id="btnJumpSiem" class="btn btn-sm btn-primary">Open SIEM Queue &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-head">
+            <div><div class="card-title">RBAC Matrix &amp; Agents</div><div class="card-sub">Loaded from external <code>policy.json</code></div></div>
+            <span class="pill brand">Fail-Closed</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Agent</th><th>Tenant</th><th>Role</th><th>Allowed Tools</th></tr></thead>
+              <tbody>
+                <tr><td class="mono">demo_agent</td><td class="mono">ACCT-A</td><td class="mono">order_viewer</td><td class="mono">get_order_status</td></tr>
+                <tr><td class="mono">admin_agent_a</td><td class="mono">ACCT-A</td><td class="mono">order_admin</td><td class="mono">status, cancel_order</td></tr>
+                <tr><td class="mono">viewer_agent_b</td><td class="mono">ACCT-B</td><td class="mono">order_viewer</td><td class="mono">get_order_status</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIEM ALERTS -->
+    <section id="panel-siem" role="tabpanel" class="hidden">
+      <div class="corr-banner">
+        <div>
+          <strong>Correlation Alert Escalated: MCP-008 &mdash; Repeated Policy Violations</strong>
+          <p>Agent <code>demo_agent</code> triggered 3 blocked requests within 60 seconds (<code>ALT-0006</code>). Verified via SHA-256 log chain &amp; HTTP forwarder tests.</p>
+        </div>
+        <span class="pill high">ALERT_ESCALATED</span>
+      </div>
+
+      <div class="field-lbl" style="margin-bottom:6px;"><span>MITRE ATT&amp;CK Coverage Matrix (click a technique to filter alerts)</span><button id="btnClearMitre" class="btn btn-sm" style="padding:2px 8px;font-size:11px;">Show All</button></div>
+      <div id="mitreGrid" class="mitre-grid" aria-label="MITRE ATT&CK coverage matrix"></div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">SOC Alert Triage Queue <span id="siemSrcPill" class="pill brand" style="margin-left:6px;">Verified v3.0 (8)</span> <span class="pill ok">CHAIN VERIFIED</span></div>
+            <div class="card-sub">Splunk HEC / Microsoft Sentinel-ready alerts with MITRE ATT&amp;CK mapping and analyst status.</div>
+          </div>
+          <div class="row">
+            <label class="btn btn-sm file-input-wrap">Import .jsonl<input id="siemFileLoader" type="file" accept=".jsonl,.json,.txt" /></label>
+            <button id="btnExportCsv" class="btn btn-sm">Export CSV</button>
+            <button id="btnPrintReport" class="btn btn-sm">Print / PDF</button>
+            <button id="btnExportSiem" class="btn btn-sm btn-primary">Export .jsonl</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface-2);">
+          <div class="row" style="justify-content:space-between;">
+            <input id="siemSearch" type="text" placeholder="Search alert ID, rule, MITRE tag, agent..." style="flex:1;min-width:220px;" />
+            <div class="row">
+              <button class="btn btn-sm sbtn btn-active" data-sev="ALL">All</button>
+              <button class="btn btn-sm sbtn" data-sev="CRITICAL">Critical</button>
+              <button class="btn btn-sm sbtn" data-sev="HIGH">High</button>
+              <button class="btn btn-sm sbtn" data-sev="MEDIUM">Medium</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th class="sortable" data-sort="alert_id">Alert ID &#x2195;</th><th class="sortable" data-sort="severity">Severity &#x2195;</th><th class="sortable" data-sort="rule_id">Rule &#x2195;</th><th>MITRE</th><th>Agent / Tenant</th><th>Reason</th><th>Status</th></tr></thead>
+            <tbody id="siemBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:22px;margin-bottom:0;">
+        <div class="card-head">
+          <div>
+            <div class="card-title">SIEM HTTP Forwarder Check <span class="pill brand" style="margin-left:6px;">siem_forwarder.py</span></div>
+            <div class="card-sub">Interactive preview of the real Bearer-auth HTTP collector (<code>127.0.0.1:8765/ingest</code>) &mdash; verifies token &amp; SHA-256 <code>entry_hash</code> before storing.</div>
+          </div>
+          <span id="fwdStatusPill" class="pill">Ready</span>
+        </div>
+        <div class="card-body">
+          <div class="row" style="margin-bottom:14px;">
+            <button id="btnFwdOk" class="btn btn-sm btn-primary">Push Valid Token (200)</button>
+            <button id="btnFwd401" class="btn btn-sm btn-danger">Wrong Bearer Token (401)</button>
+            <button id="btnFwd400" class="btn btn-sm">Tampered Hash (400)</button>
+          </div>
+          <pre id="fwdConsole" class="cmd">POST http://127.0.0.1:8765/ingest  —  Click a test button above to preview siem_forwarder.py response.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INTEGRITY -->
+    <section id="panel-integrity" role="tabpanel" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Live Hash-Chain Tamper Lab</div><div class="card-sub">Edit 1 word in Block #1 and watch real Web Crypto SHA-256 break the entire chain live.</div></div>
+          <div class="row">
+            <span id="chainLabPill" class="pill ok">CHAIN VERIFIED</span>
+            <button id="btnTamperChain" class="btn btn-sm btn-danger">Tamper Block #1</button>
+            <button id="btnRestoreChain" class="btn btn-sm">Restore Chain</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="chainLabGrid" class="chain-row" aria-label="Hash-chain linked blocks"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Live Server Code Integrity (<code>mcp_order_server.py</code>)</div><div class="card-sub">Detects hidden Python edits on disk even when metadata stays unchanged.</div></div>
+          <span id="codePill" class="pill ok">File Hash Match</span>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div><div class="field-lbl"><span>Pinned SHA-256</span></div><div id="codePinned" class="code-line ok">f5c53a251ccf340b965729c6d1f1eb79d11bf4a789ddb1c3daaccbab8b3b66d8</div></div>
+            <div><div class="field-lbl"><span>Observed SHA-256</span></div><div id="codeObs" class="code-line ok">f5c53a251ccf340b965729c6d1f1eb79d11bf4a789ddb1c3daaccbab8b3b66d8</div></div>
+          </div>
+          <label class="row" style="font-size:13px;cursor:pointer;user-select:none;">
+            <input type="checkbox" id="chkCodeTamper" />
+            <span>Simulate hidden edit in <code>mcp_order_server.py</code> (triggers <code>MCP-004 CRITICAL</code>)</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Tool Metadata Inspector (Canonical SHA-256)</div><div class="card-sub">Matches Python <code>approved_baseline.json</code> byte-for-byte via Web Crypto.</div></div>
+          <div class="tool-switch" role="group" aria-label="Select tool">
+            <button id="swStatus" class="active">get_order_status</button>
+            <button id="swCancel">cancel_order</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="grid-2" style="margin-bottom:14px;">
+            <div><div class="field-lbl"><span>Tool Name</span></div><input id="inpToolName" type="text" readonly class="mono" style="width:100%;background:var(--surface-2);" /></div>
+            <div><div class="field-lbl"><span>Canonical Input Schema</span></div><input id="inpSchema" type="text" readonly class="mono" style="width:100%;background:var(--surface-2);" /></div>
+          </div>
+          <div class="field-lbl"><span>Tool Description (edit 1 letter to trigger <code>MCP-005 CRITICAL</code>)</span></div>
+          <textarea id="inpDesc" rows="2" style="margin-bottom:14px;"></textarea>
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div><div class="field-lbl"><span>Approved Baseline SHA-256</span><span class="pill ok">Pinned</span></div><div id="hashPinned" class="code-line ok">computing...</div></div>
+            <div><div class="field-lbl"><span>Currently Observed SHA-256</span><span id="hashObsPill" class="pill ok">Match</span></div><div id="hashObs" class="code-line ok">computing...</div></div>
+          </div>
+          <div class="row" style="margin-bottom:16px;">
+            <button id="btnSimDrift" class="btn btn-danger">Simulate Description Edit</button>
+            <button id="btnApprove" class="btn btn-primary">Explicitly Approve Baseline</button>
+            <button id="btnRestore" class="btn">Restore Original</button>
+          </div>
+          <div class="note-box">
+            <strong>Honest limit:</strong> MCP supports <code>notifications/tools/list_changed</code>, so baseline approval stays explicit (never silent auto-learning) to stop rug-pull attacks. Local file hashing covers only host-controlled server files, not remote vendor servers.
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head"><div class="card-title">Baseline Approval History</div><span class="pill">baseline_history.jsonl</span></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Approved At (UTC)</th><th>Artifact</th><th>Previous Hash</th><th>New Hash</th><th>Approver</th></tr></thead><tbody id="histBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT LOG -->
+    <section id="panel-audit" role="tabpanel" class="hidden">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div><div class="card-title">Decision Audit Log <span id="logSrcPill" class="pill" style="margin-left:6px;">Session</span> <span class="pill ok">CHAIN VERIFIED</span></div><div class="card-sub">Every ALLOW &amp; BLOCK decision. Import disk <code>mcp_audit_log.jsonl</code> or load verified CLI output.</div></div>
+          <div class="row">
+            <label class="btn btn-sm file-input-wrap">Load Real .jsonl<input id="auditFileLoader" type="file" accept=".jsonl,.json,.txt" /></label>
+            <button id="btnLoadCli" class="btn btn-sm">Load Verified Run (10)</button>
+            <button id="btnExportAudit" class="btn btn-sm btn-primary">Export .jsonl</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:12px 18px;border-bottom:1px solid var(--border);background:var(--surface-2);">
+          <div class="row" style="justify-content:space-between;">
+            <input id="logSearch" type="text" placeholder="Filter by agent, tool, tenant, or reason..." style="flex:1;min-width:220px;" />
+            <div class="row">
+              <button class="btn btn-sm fbtn btn-active" data-filter="ALL">All</button>
+              <button class="btn btn-sm fbtn" data-filter="ALLOW">Allow</button>
+              <button class="btn btn-sm fbtn" data-filter="BLOCK">Block</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Timestamp (UTC)</th><th>Agent / Tenant / Role</th><th>Tool</th><th>Decision</th><th>Check Time</th><th>Reason</th></tr></thead><tbody id="logBody"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: TESTS & INVENTORY (23/23) -->
+    <section id="panel-tests" role="tabpanel" class="hidden">
+      <div class="summary-strip">
+        <div>
+          <strong>23 / 23 Automated Tests Passing</strong>
+          <div class="mono" style="margin-top:3px;">Python 3.14.7 &middot; Official mcp 2.4.1 SDK &middot; Stdlib Hardening &middot; HTTP SIEM Collector</div>
+        </div>
+        <div class="mono">SIEM Fwd: 3/3 &middot; Hardening: 5/5 &middot; SOC: 3/3 &middot; v2 E2E: 7/7 &middot; Week 1: 5/5</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Automated Test Suite Breakdown</div><div class="card-sub">Every suite passed 100% locally via Python <code>unittest</code>.</div></div>
+          <span class="pill ok">5 / 5 Suites Green</span>
+        </div>
+        <div class="card-body">
+          <div class="suite-row"><span class="mono">test_mcp_sentinel.py</span><div class="suite-track"><div class="suite-fill" style="width:100%;"></div></div><span class="pill ok" style="justify-content:center;">7 / 7 OK</span></div>
+          <div class="suite-row"><span class="mono">test_hardening.py</span><div class="suite-track"><div class="suite-fill" style="width:100%;"></div></div><span class="pill ok" style="justify-content:center;">5 / 5 OK</span></div>
+          <div class="suite-row"><span class="mono">test_week1.py</span><div class="suite-track"><div class="suite-fill" style="width:100%;"></div></div><span class="pill ok" style="justify-content:center;">5 / 5 OK</span></div>
+          <div class="suite-row"><span class="mono">test_soc_controls.py</span><div class="suite-track"><div class="suite-fill" style="width:100%;"></div></div><span class="pill ok" style="justify-content:center;">3 / 3 OK</span></div>
+          <div class="suite-row"><span class="mono">test_siem_forwarder.py</span><div class="suite-track"><div class="suite-fill" style="width:100%;"></div></div><span class="pill ok" style="justify-content:center;">3 / 3 OK</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><div class="card-title">Repository Inventory &mdash; <code>Desktop\MCP Sentinal\</code></div><div class="card-sub">All v3.0 hardening modules, SIEM HTTP collector, logs, and automated test suites.</div></div>
+          <span class="pill ok">23/23 Verified</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>File</th><th>Purpose</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono">siem_forwarder.py</td><td>HTTP Bearer-auth SIEM collector &amp; forwarder (Splunk HEC / Sentinel pattern)</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">test_siem_forwarder.py</td><td>3 tests (200 ingest, 401 bad token, 400 tampered hash)</td><td><span class="pill ok">3/3 OK</span></td></tr>
+              <tr><td class="mono">hardening.py</td><td>SQLite rate limit, HMAC token auth, SHA-256 log chain, policy loader</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">policy.json</td><td>External fail-closed agents, RBAC roles, owners &amp; rate limits</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">test_hardening.py</td><td>5 tests (SQLite restart, HMAC forgery/expiry, 1-char tamper, policy fail)</td><td><span class="pill ok">5/5 OK</span></td></tr>
+              <tr><td class="mono">soc_controls.py</td><td>Hash-chained SIEM alerts + <code>MCP-008</code> correlation + <code>MCP-010</code> token rule</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">test_soc_controls.py</td><td>3 SOC unit &amp; live MCP rate-limit integration tests</td><td><span class="pill ok">3/3 OK</span></td></tr>
+              <tr><td class="mono">mcp_sentinel_gateway.py</td><td>7-check hardened gateway (10-case demo + <code>--verify-logs</code>)</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">integrity.py</td><td>Canonical tool SHA-256 + local server file SHA-256 + diff history</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">mcp_order_server.py</td><td>Official <code>mcp 2.4.1</code> stdio server (<code>get_order_status</code>, <code>cancel_order</code>)</td><td><span class="pill ok">Verified</span></td></tr>
+              <tr><td class="mono">test_mcp_sentinel.py</td><td>7 unit + E2E tests incl. hidden server code tamper</td><td><span class="pill ok">7/7 OK</span></td></tr>
+              <tr><td class="mono">test_week1.py &middot; sentinel_core.py</td><td>Week 1 reusable gateway &amp; authorization tests</td><td><span class="pill ok">5/5 OK</span></td></tr>
+              <tr><td class="mono">siem_alerts.jsonl &middot; mcp_audit_log.jsonl</td><td>Hash-chained live evidence logs (<code>CHAIN VERIFIED</code>)</td><td><span class="pill brand">Generated</span></td></tr>
+              <tr><td class="mono">rate_limit_state.db &middot; approved_baseline.json</td><td>Persistent SQLite store &amp; pinned SHA-256 baseline</td><td><span class="pill brand">Generated</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <div><div class="card-title">PowerShell Verification Commands</div><div class="card-sub">Run the gateway, verify log chains, start the SIEM collector, and execute all 23 tests.</div></div>
+          <button id="btnCopyCmd" class="btn btn-sm">Copy Commands</button>
+        </div>
+        <div class="card-body">
+          <pre class="cmd" id="cmdBlock">cd "C:\Users\ADMIN\OneDrive\Attachments\Desktop\MCP Sentinal"
+.\.venv\Scripts\python.exe mcp_sentinel_gateway.py
+.\.venv\Scripts\python.exe mcp_sentinel_gateway.py --verify-logs
+.\.venv\Scripts\python.exe -m unittest -v test_siem_forwarder.py
+.\.venv\Scripts\python.exe -m unittest -v test_hardening.py
+.\.venv\Scripts\python.exe -m unittest -v test_soc_controls.py
+.\.venv\Scripts\python.exe -m unittest -v test_mcp_sentinel.py
+.\.venv\Scripts\python.exe -m unittest -v test_week1.py</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>MCP-Sentinel v3.0</strong> &middot; Academic Defensive Cybersecurity Prototype &middot; Jabir Inamdar (TY B.Sc. Cyber Security)</span>
+      <span>Standalone preview &mdash; live Python gateway, SIEM collector &amp; 23/23 tests run locally in PowerShell</span>
+    </div>
+  </footer>
+
+  <script>
+    // 1) Clickable Attack Replay Timeline (Cases 1–10 from real v3.0 run)
+    const TL_CASES = [
+      { key: 'c1', label: 'C1', tag: 'ALLOW', ok: true },
+      { key: 'c2', label: 'C2', tag: 'SPOOF', ok: false },
+      { key: 'c3', label: 'C3', tag: 'RBAC', ok: false },
+      { key: 'c4', label: 'C4', tag: 'ALLOW', ok: true },
+      { key: 'c5', label: 'C5', tag: 'TENANT', ok: false },
+      { key: 'c6', label: 'C6', tag: 'ALLOW', ok: true },
+      { key: 'c7', label: 'C7', tag: 'ROGUE', ok: false },
+      { key: 'c8', label: 'C8', tag: 'TOKEN', ok: false },
+      { key: 'c9', label: 'C9', tag: 'DRIFT', ok: false },
+      { key: 'c10', label: 'C10', tag: 'RATE', ok: false },
+    ];
+    function buildTimeline() {
+      const bar = document.getElementById('timelineBar'); bar.replaceChildren();
+      TL_CASES.forEach(tc => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tl-node ' + (tc.ok ? 'allow' : 'block');
+        b.dataset.key = tc.key;
+        b.textContent = tc.label;
+        const sub = document.createElement('span'); sub.className = 'tl-sub'; sub.textContent = tc.tag;
+        b.appendChild(sub);
+        b.addEventListener('click', () => {
+          document.getElementById('scenario').value = tc.key;
+          runScenario(tc.key);
+        });
+        bar.appendChild(b);
+      });
+    }
+
+    // 2) Guided 60-second Auto Live Demo Mode
+    const DEMO_SEQ = ['c1', 'c2', 'c8', 'c9', 'c10'];
+    let demoTimer = null, demoIdx = 0;
+    const demoBtn = document.getElementById('btnLiveDemo');
+    function stopLiveDemo() {
+      if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+      demoBtn.classList.remove('running');
+      demoBtn.textContent = '\u25B6 Play Live Demo';
+    }
+    demoBtn.addEventListener('click', () => {
+      if (demoTimer) { stopLiveDemo(); return; }
+      openTab('sim');
+      demoIdx = 0;
+      demoBtn.classList.add('running');
+      const step = () => {
+        if (demoIdx >= DEMO_SEQ.length) { stopLiveDemo(); return; }
+        const k = DEMO_SEQ[demoIdx++];
+        document.getElementById('scenario').value = k;
+        runScenario(k);
+        demoBtn.textContent = `\u25A0 Stop Demo (${demoIdx}/${DEMO_SEQ.length})`;
+      };
+      step();
+      demoTimer = setInterval(step, 2400);
+    });
+
+    const TOOLS = {
+      get_order_status: {
+        name: 'get_order_status',
+        description: 'Return the shipping status for a synthetic demo order ID.',
+        schema: { properties: { order_id: { type: 'string' } }, required: ['order_id'], type: 'object' },
+        pinnedHash: 'ecce773018934408265eb075dae12156dfeb60b5e9d4b2f0ee403e4a1507cdb1',
+      },
+      cancel_order: {
+        name: 'cancel_order',
+        description: 'Request cancellation for a synthetic demo order ID (admin role only).',
+        schema: { properties: { order_id: { type: 'string' } }, required: ['order_id'], type: 'object' },
+        pinnedHash: '6a0bdb4da54e554de2bcf7aed432fa36a4a9d64eaf3d54332faa24eead6323be',
+      },
+    };
+    const SERVER_PIN = 'f5c53a251ccf340b965729c6d1f1eb79d11bf4a789ddb1c3daaccbab8b3b66d8';
+
+    const VERIFIED_SIEM = [
+      { alert_id: 'ALT-0001', timestamp: '2026-12-25T18:19:46+00:00', severity: 'HIGH', rule_id: 'MCP-006', rule_name: 'Cross-Tenant Data Access Attempt', agent_id: 'demo_agent', tenant: 'ACCT-A', tool: 'get_order_status', mitre_ref: 'T1530 (Data Access Violation)', reason: 'Cross-tenant access denied (agent_tenant=ACCT-A, owner=ACCT-B)', status: 'Open' },
+      { alert_id: 'ALT-0002', timestamp: '2026-12-25T18:19:46+00:00', severity: 'HIGH', rule_id: 'MCP-003', rule_name: 'RBAC Privilege Escalation Attempt', agent_id: 'demo_agent', tenant: 'ACCT-A', tool: 'cancel_order', mitre_ref: 'T1078 / Least-Privilege Violation', reason: "RBAC denied: role 'order_viewer' cannot call 'cancel_order'", status: 'Open' },
+      { alert_id: 'ALT-0003', timestamp: '2026-12-25T18:19:46+00:00', severity: 'HIGH', rule_id: 'MCP-006', rule_name: 'Cross-Tenant Data Access Attempt', agent_id: 'admin_agent_a', tenant: 'ACCT-A', tool: 'cancel_order', mitre_ref: 'T1530 (Data Access Violation)', reason: 'Cross-tenant access denied (agent_tenant=ACCT-A, owner=ACCT-B)', status: 'Open' },
+      { alert_id: 'ALT-0004', timestamp: '2026-12-25T18:19:46+00:00', severity: 'HIGH', rule_id: 'MCP-002', rule_name: 'Unregistered Agent Access Attempt', agent_id: 'rogue_agent', tenant: 'UNKNOWN', tool: 'get_order_status', mitre_ref: 'T1078 (Valid Accounts)', reason: 'Unknown agent ID in policy.json', status: 'Open' },
+      { alert_id: 'ALT-0005', timestamp: '2026-12-25T18:19:46+00:00', severity: 'CRITICAL', rule_id: 'MCP-010', rule_name: 'Invalid or Forged Agent Token', agent_id: 'demo_agent', tenant: 'UNKNOWN', tool: 'get_order_status', mitre_ref: 'T1550 (Use Alternate Auth Material)', reason: 'Agent token signature invalid (possible forgery)', status: 'Investigating' },
+      { alert_id: 'ALT-0006', timestamp: '2026-12-25T18:19:46+00:00', severity: 'HIGH', rule_id: 'MCP-008', rule_name: 'Repeated Policy Violations', agent_id: 'demo_agent', tenant: 'UNKNOWN', tool: 'get_order_status', mitre_ref: 'T1087 / Repeated Authz Failure', reason: "Agent 'demo_agent' triggered 3 blocked requests within 60s — SOC triage recommended", status: 'Investigating' },
+      { alert_id: 'ALT-0007', timestamp: '2026-12-25T18:19:57+00:00', severity: 'CRITICAL', rule_id: 'MCP-005', rule_name: 'Tool-Definition Metadata Drift', agent_id: 'demo_agent', tenant: 'ACCT-A', tool: 'get_order_status', mitre_ref: 'T1195 / MCP Rug-Pull', reason: 'Tool-definition integrity mismatch (observed=59da075a9cd8..., approved=ecce77301893...)', status: 'Investigating' },
+      { alert_id: 'ALT-0008', timestamp: '2026-12-25T18:19:57+00:00', severity: 'MEDIUM', rule_id: 'MCP-007', rule_name: 'Agent Rate Limit Exceeded', agent_id: 'demo_agent', tenant: 'ACCT-A', tool: 'get_order_status', mitre_ref: 'T1499 (Endpoint DoS / Loop)', reason: "Rate limit exceeded for 'demo_agent' (4/4 in 60s)", status: 'Open' },
+    ];
+
+    const VERIFIED_AUDIT = [
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', decision: 'ALLOW', gateway_check_ms: 71.937, reason: 'Token, RBAC, code hash, metadata hash, rate limit, and tenant verified', tool_executed: true },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', decision: 'BLOCK', gateway_check_ms: 46.518, reason: 'Cross-tenant access denied (agent_tenant=ACCT-A, owner=ACCT-B)', tool_executed: false },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'cancel_order', decision: 'BLOCK', gateway_check_ms: 17.719, reason: "RBAC denied: role 'order_viewer' cannot call 'cancel_order'", tool_executed: false },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'admin_agent_a', tenant: 'ACCT-A', role: 'order_admin', tool: 'cancel_order', decision: 'ALLOW', gateway_check_ms: 40.772, reason: 'Token, RBAC, code hash, metadata hash, rate limit, and tenant verified', tool_executed: true },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'admin_agent_a', tenant: 'ACCT-A', role: 'order_admin', tool: 'cancel_order', decision: 'BLOCK', gateway_check_ms: 58.689, reason: 'Cross-tenant access denied (agent_tenant=ACCT-A, owner=ACCT-B)', tool_executed: false },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'viewer_agent_b', tenant: 'ACCT-B', role: 'order_viewer', tool: 'get_order_status', decision: 'ALLOW', gateway_check_ms: 39.846, reason: 'Token, RBAC, code hash, metadata hash, rate limit, and tenant verified', tool_executed: true },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'rogue_agent', tenant: 'UNKNOWN', role: 'UNKNOWN', tool: 'get_order_status', decision: 'BLOCK', gateway_check_ms: 0.212, reason: 'Unknown agent ID in policy.json', tool_executed: false },
+      { timestamp: '2026-12-25T18:19:46+00:00', agent_id: 'demo_agent', tenant: 'UNKNOWN', role: 'UNKNOWN', tool: 'get_order_status', decision: 'BLOCK', gateway_check_ms: 0.155, reason: 'Agent token signature invalid (possible forgery)', tool_executed: false },
+      { timestamp: '2026-12-25T18:19:57+00:00', agent_id: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', decision: 'BLOCK', gateway_check_ms: 72.003, reason: 'Tool-definition integrity mismatch (observed=59da075a9cd8..., approved=ecce77301893...)', tool_executed: false },
+      { timestamp: '2026-12-25T18:19:57+00:00', agent_id: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', decision: 'BLOCK', gateway_check_ms: 10.455, reason: "Rate limit exceeded for 'demo_agent' (4/4 in 60s)", tool_executed: false },
+    ];
+
+    const SCENARIOS = {
+      c1: { agent: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', order: 'ORD-1001', note: 'Valid HMAC token & own order', pass: 7, ok: true, ms: 71.9, quota: 1, reason: 'All 7 gates passed — tool executed' },
+      c2: { agent: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', order: 'ORD-1002', note: 'Claims ACCT-B (ignored)', pass: 6, failAt: 7, ok: false, ms: 46.5, quota: 2, reason: 'MCP-006 · Cross-tenant access denied' },
+      c3: { agent: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'cancel_order', order: 'ORD-1001', note: 'Claims order_admin (ignored)', pass: 3, failAt: 4, ok: false, ms: 17.7, quota: 3, reason: 'MCP-003 · RBAC denied for order_viewer' },
+      c4: { agent: 'admin_agent_a', tenant: 'ACCT-A', role: 'order_admin', tool: 'cancel_order', order: 'ORD-1001', note: 'Admin cancelling own order', pass: 7, ok: true, ms: 40.8, quota: 1, reason: 'All 7 gates passed — tool executed' },
+      c5: { agent: 'admin_agent_a', tenant: 'ACCT-A', role: 'order_admin', tool: 'cancel_order', order: 'ORD-1002', note: 'Admin A tries Tenant B order', pass: 6, failAt: 7, ok: false, ms: 58.7, quota: 2, reason: 'MCP-006 · Cross-tenant access denied' },
+      c6: { agent: 'viewer_agent_b', tenant: 'ACCT-B', role: 'order_viewer', tool: 'get_order_status', order: 'ORD-1002', note: 'Tenant B reads own order', pass: 7, ok: true, ms: 39.8, quota: 1, reason: 'All 7 gates passed — tool executed' },
+      c7: { agent: 'rogue_agent', tenant: 'UNKNOWN', role: 'UNKNOWN', tool: 'get_order_status', order: 'ORD-1001', note: 'Unregistered in policy.json', pass: 1, failAt: 2, ok: false, ms: 0.21, quota: 0, reason: 'MCP-002 · Unknown agent ID in policy.json' },
+      c8: { agent: 'demo_agent', tenant: 'UNKNOWN', role: 'UNKNOWN', tool: 'get_order_status', order: 'ORD-1001', note: 'Tampered HMAC token signature', pass: 0, failAt: 1, ok: false, ms: 0.15, quota: 3, reason: 'MCP-010 CRITICAL · Agent token signature invalid' },
+      c9: { agent: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', order: 'ORD-1001', note: 'Metadata altered (--tamper)', pass: 5, failAt: 6, ok: false, ms: 72.0, quota: 4, reason: 'MCP-005 CRITICAL · Metadata SHA-256 mismatch' },
+      c10: { agent: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', order: 'ORD-1001', note: '5th call in persistent SQLite DB', pass: 2, failAt: 3, ok: false, ms: 10.5, quota: 4, exceeded: true, reason: 'MCP-007 MEDIUM · Rate limit exceeded (4/4 in 60s)' },
+      c11: { agent: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status', order: 'ORD-1001', note: 'Hidden Python edit on disk', pass: 4, failAt: 5, ok: false, ms: 1.4, quota: 1, reason: 'MCP-004 CRITICAL · Server file hash mismatch' },
+    };
+
+    let sessionSpy = 0, logs = [], logSrc = 'Session', logFilter = 'ALL', logQuery = '';
+    let siemAlerts = VERIFIED_SIEM.map(x => ({ ...x })), siemSev = 'ALL', siemQuery = '';
+    let activeTool = 'get_order_status';
+    let pinnedMap = { get_order_status: TOOLS.get_order_status.pinnedHash, cancel_order: TOOLS.cancel_order.pinnedHash };
+    let historyRows = [
+      { at: '2026-12-25T16:33:16+00:00', target: 'mcp_order_server.py', prev: 'NONE', next: SERVER_PIN, by: 'Jabir Inamdar' },
+      { at: '2026-12-25T16:33:16+00:00', target: 'get_order_status', prev: TOOLS.get_order_status.pinnedHash, next: TOOLS.get_order_status.pinnedHash, by: 'Jabir Inamdar' },
+      { at: '2026-12-25T16:33:16+00:00', target: 'cancel_order', prev: 'NONE', next: TOOLS.cancel_order.pinnedHash, by: 'Jabir Inamdar' },
+    ];
+
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    function openTab(name) {
+      tabBtns.forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+      ['sim', 'siem', 'integrity', 'audit', 'tests'].forEach(id => {
+        document.getElementById('panel-' + id).classList.toggle('hidden', id !== name);
+      });
+    }
+    tabBtns.forEach(btn => btn.addEventListener('click', () => openTab(btn.dataset.tab)));
+    document.getElementById('btnJumpSiem').addEventListener('click', () => openTab('siem'));
+
+    function setCheck(i, mode, label) {
+      document.getElementById('ck' + i).className = 'chk' + (mode ? ' ' + mode : '');
+      document.getElementById('cv' + i).textContent = label;
+    }
+
+    function runScenario(key) {
+      const s = SCENARIOS[key];
+      if (logSrc !== 'Session') { logs = []; logSrc = 'Session'; }
+      if (s.ok) sessionSpy += 1;
+
+      document.getElementById('callerName').textContent = s.agent;
+      document.getElementById('provesText').textContent = PROVES_MAP[key] || '';
+      document.querySelectorAll('.tl-node').forEach(n => n.classList.toggle('active', n.dataset.key === key));
+      document.getElementById('callerInfo').textContent = `${s.tool}(${s.order}) — ${s.note}`;
+      document.getElementById('quotaLbl').textContent = `${s.quota} / 4`;
+      const qf = document.getElementById('quotaFill');
+      qf.style.width = `${Math.min(100, (s.quota / 4) * 100)}%`;
+      qf.className = 'quota-fill' + (s.exceeded ? ' full' : '');
+
+      for (let i = 1; i <= 7; i++) {
+        if (i <= s.pass) setCheck(i, 'ok', 'PASS');
+        else if (i === s.failAt) setCheck(i, 'no', 'FAIL');
+        else setCheck(i, '', 'SKIP');
+      }
+      document.getElementById('arr1').className = 'arr ok';
+      document.getElementById('arr2').className = 'arr ' + (s.ok ? 'ok' : 'err');
+      document.getElementById('stGate').className = 'stage ' + (s.ok ? 'allow' : 'block');
+      document.getElementById('stServer').className = 'stage ' + (s.ok ? 'allow' : '');
+      document.getElementById('serverTool').textContent = s.ok ? `${s.tool}()` : 'mcp_order_server.py';
+      document.getElementById('serverInfo').textContent = s.ok ? `Executed for ${s.order}` : 'Blocked before call_tool()';
+      document.getElementById('spyInline').textContent = sessionSpy;
+
+      const v = document.getElementById('verdict');
+      v.className = 'verdict ' + (s.ok ? 'ok' : 'err');
+      document.getElementById('verdictMsg').textContent = `${s.ok ? 'ALLOW' : 'BLOCK'} — ${s.reason} (${s.ms} ms)`;
+      const vp = document.getElementById('verdictPill');
+      vp.className = 'pill ' + (s.ok ? 'ok' : 'high');
+      vp.textContent = `tool_executed: ${s.ok}`;
+
+      // Trigger subtle cyber scan-line, arrow packet pulse & verdict flash
+      const gateEl = document.getElementById('stGate');
+      const a1 = document.getElementById('arr1'), a2 = document.getElementById('arr2');
+      gateEl.classList.remove('scan-run', 'scan-allow', 'scan-block', 'pulse-ok', 'pulse-err');
+      v.classList.remove('pulse-ok', 'pulse-err');
+      a1.classList.remove('pulse'); a2.classList.remove('pulse');
+      void gateEl.offsetWidth;
+      gateEl.classList.add('scan-run', s.ok ? 'scan-allow' : 'scan-block', s.ok ? 'pulse-ok' : 'pulse-err');
+      v.classList.add(s.ok ? 'pulse-ok' : 'pulse-err');
+      a1.classList.add('pulse'); a2.classList.add('pulse');
+
+      logs.push({
+        timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00'),
+        agent_id: s.agent, tenant: s.tenant, role: s.role, tool: s.tool,
+        decision: s.ok ? 'ALLOW' : 'BLOCK', gateway_check_ms: s.ms,
+        reason: s.reason, tool_executed: s.ok,
+      });
+      document.getElementById('tabLogBadge').textContent = logs.length;
+      document.getElementById('sessTotal').textContent = logs.length;
+      document.getElementById('sessAllow').textContent = logs.filter(x => x.decision === 'ALLOW').length;
+      document.getElementById('sessBlock').textContent = logs.filter(x => x.decision === 'BLOCK').length;
+      document.getElementById('sessSpy').textContent = sessionSpy;
+      renderAudit();
+    }
+
+    document.getElementById('btnEval').addEventListener('click', () => runScenario(document.getElementById('scenario').value));
+    document.getElementById('btnRunAll').addEventListener('click', () => Object.keys(SCENARIOS).forEach(runScenario));
+
+    // Burst Spam Test (5x): shows 4/60s SQLite rate-limit cap breaking live on the 5th request
+    let burstTimer = null;
+    const burstBtn = document.getElementById('btnBurstSpam');
+    function runBurstStep(n) {
+      if (logSrc !== 'Session') { logs = []; logSrc = 'Session'; }
+      const ok = n <= 4;
+      if (ok) sessionSpy += 1;
+      const quota = Math.min(4, n);
+      const ms = ok ? (39.4 + n * 2.1).toFixed(3) : '18.204';
+      const reason = ok
+        ? `Burst request ${n}/5 allowed (SQLite quota ${quota}/4 in 60s)`
+        : "Rate limit exceeded for 'demo_agent' (4/4 in 60s) — MCP-007 / T1499";
+
+      document.getElementById('callerName').textContent = 'demo_agent';
+      document.getElementById('callerInfo').textContent = `get_order_status(ORD-1001) — Burst spam call #${n}/5`;
+      document.getElementById('provesText').textContent = ok
+        ? `Rate-limit window active: call ${n}/4 allowed by SQLite limiter. Call #5 will trigger MCP-007 block.`
+        : 'Spam / DoS flood stopped! 5th rapid call blocked at Gate 3 before reaching mcp_order_server.py (MCP-007 / T1499).';
+      document.querySelectorAll('.tl-node').forEach(x => x.classList.toggle('active', !ok && x.dataset.key === 'c10'));
+      document.getElementById('quotaLbl').textContent = `${quota} / 4`;
+      const qf = document.getElementById('quotaFill');
+      qf.style.width = `${(quota / 4) * 100}%`;
+      qf.className = 'quota-fill' + (ok ? '' : ' full');
+
+      for (let i = 1; i <= 7; i++) {
+        if (ok) setCheck(i, 'ok', 'PASS');
+        else if (i <= 2) setCheck(i, 'ok', 'PASS');
+        else if (i === 3) setCheck(i, 'no', 'FAIL');
+        else setCheck(i, '', 'SKIP');
+      }
+      document.getElementById('arr1').className = 'arr ok';
+      document.getElementById('arr2').className = 'arr ' + (ok ? 'ok' : 'err');
+      const gateEl = document.getElementById('stGate');
+      gateEl.className = 'stage ' + (ok ? 'allow' : 'block');
+      document.getElementById('stServer').className = 'stage ' + (ok ? 'allow' : '');
+      document.getElementById('serverTool').textContent = ok ? 'get_order_status()' : 'mcp_order_server.py';
+      document.getElementById('serverInfo').textContent = ok ? `Executed burst call #${n}` : 'Blocked before call_tool()';
+      document.getElementById('spyInline').textContent = sessionSpy;
+
+      const v = document.getElementById('verdict');
+      v.className = 'verdict ' + (ok ? 'ok' : 'err');
+      document.getElementById('verdictMsg').textContent = `${ok ? 'ALLOW' : 'BLOCK'} — ${reason} (${ms} ms)`;
+      const vp = document.getElementById('verdictPill');
+      vp.className = 'pill ' + (ok ? 'ok' : 'high');
+      vp.textContent = `tool_executed: ${ok}`;
+
+      const a1 = document.getElementById('arr1'), a2 = document.getElementById('arr2');
+      gateEl.classList.remove('scan-run', 'scan-allow', 'scan-block', 'pulse-ok', 'pulse-err');
+      v.classList.remove('pulse-ok', 'pulse-err');
+      a1.classList.remove('pulse'); a2.classList.remove('pulse');
+      void gateEl.offsetWidth;
+      gateEl.classList.add('scan-run', ok ? 'scan-allow' : 'scan-block', ok ? 'pulse-ok' : 'pulse-err');
+      v.classList.add(ok ? 'pulse-ok' : 'pulse-err');
+      a1.classList.add('pulse'); a2.classList.add('pulse');
+
+      logs.push({
+        timestamp: new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00'),
+        agent_id: 'demo_agent', tenant: 'ACCT-A', role: 'order_viewer', tool: 'get_order_status',
+        decision: ok ? 'ALLOW' : 'BLOCK', gateway_check_ms: Number(ms),
+        reason, tool_executed: ok,
+      });
+      document.getElementById('tabLogBadge').textContent = logs.length;
+      document.getElementById('sessTotal').textContent = logs.length;
+      document.getElementById('sessAllow').textContent = logs.filter(x => x.decision === 'ALLOW').length;
+      document.getElementById('sessBlock').textContent = logs.filter(x => x.decision === 'BLOCK').length;
+      document.getElementById('sessSpy').textContent = sessionSpy;
+      renderAudit();
+    }
+    burstBtn.addEventListener('click', () => {
+      if (burstTimer) return;
+      let count = 0;
+      burstBtn.disabled = true;
+      const tick = () => {
+        count += 1;
+        burstBtn.textContent = `Sending ${count}/5...`;
+        runBurstStep(count);
+        if (count >= 5) {
+          clearInterval(burstTimer); burstTimer = null;
+          burstBtn.disabled = false;
+          burstBtn.textContent = 'Burst Spam Test (5x)';
+        }
+      };
+      tick();
+      burstTimer = setInterval(tick, 550);
+    });
+
+    // SIEM HTTP Forwarder Interactive Preview (mirrors real siem_forwarder.py checks)
+    function simForwarder(mode) {
+      const pill = document.getElementById('fwdStatusPill');
+      const con = document.getElementById('fwdConsole');
+      const ts = new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00');
+      if (mode === 'ok') {
+        pill.className = 'pill ok'; pill.textContent = 'HTTP 200 OK';
+        con.textContent =
+`POST http://127.0.0.1:8765/ingest
+Authorization: Bearer <valid MCP_SIEM_TOKEN>
+Alert: ALT-0005 (MCP-010 CRITICAL) | entry_hash: verified
+
+<- HTTP/1.1 200 OK
+{"status": "accepted", "alert_id": "ALT-0005", "stored_to": "siem_receiver/received_alerts.jsonl", "ts": "${ts}"}`;
+      } else if (mode === '401') {
+        pill.className = 'pill crit'; pill.textContent = 'HTTP 401 UNAUTHORIZED';
+        con.textContent =
+`POST http://127.0.0.1:8765/ingest
+Authorization: Bearer wrong-token-123
+
+<- HTTP/1.1 401 Unauthorized
+{"status": "rejected", "error": "Invalid Bearer token", "stored": false, "ts": "${ts}"}`;
+      } else {
+        pill.className = 'pill high'; pill.textContent = 'HTTP 400 BAD REQUEST';
+        con.textContent =
+`POST http://127.0.0.1:8765/ingest
+Authorization: Bearer <valid MCP_SIEM_TOKEN>
+Alert: ALT-0005 | severity edited HIGH -> LOW (entry_hash mismatch!)
+
+<- HTTP/1.1 400 Bad Request
+{"status": "rejected", "error": "SHA-256 entry_hash verification failed", "stored": false, "ts": "${ts}"}`;
+      }
+    }
+    document.getElementById('btnFwdOk').addEventListener('click', () => simForwarder('ok'));
+    document.getElementById('btnFwd401').addEventListener('click', () => simForwarder('401'));
+    document.getElementById('btnFwd400').addEventListener('click', () => simForwarder('400'));
+    document.getElementById('btnReset').addEventListener('click', () => {
+      if (burstTimer) { clearInterval(burstTimer); burstTimer = null; burstBtn.disabled = false; burstBtn.textContent = 'Burst Spam Test (5x)'; }
+      stopLiveDemo();
+      sessionSpy = 0; logs = []; logSrc = 'Session';
+      for (let i = 1; i <= 7; i++) setCheck(i, '', '—');
+      document.getElementById('arr1').className = 'arr';
+      document.getElementById('arr2').className = 'arr';
+      document.getElementById('stGate').className = 'stage';
+      document.getElementById('stServer').className = 'stage';
+      document.getElementById('callerName').textContent = 'demo_agent';
+      document.getElementById('callerInfo').textContent = 'Choose a case to simulate.';
+      document.getElementById('quotaLbl').textContent = '0 / 4';
+      document.getElementById('quotaFill').style.width = '0%';
+      document.getElementById('quotaFill').className = 'quota-fill';
+      document.getElementById('serverTool').textContent = 'mcp_order_server.py';
+      document.getElementById('serverInfo').textContent = 'Standing by.';
+      document.getElementById('spyInline').textContent = '0';
+      document.getElementById('sessTotal').textContent = '0';
+      document.getElementById('sessAllow').textContent = '0';
+      document.getElementById('sessBlock').textContent = '0';
+      document.getElementById('sessSpy').textContent = '0';
+      document.getElementById('verdict').className = 'verdict';
+      document.getElementById('verdictMsg').textContent = 'Waiting for request evaluation...';
+      document.getElementById('verdictPill').className = 'pill';
+      document.getElementById('verdictPill').textContent = 'tool_executed: —';
+      document.getElementById('tabLogBadge').textContent = '0';
+      renderAudit();
+    });
+
+    const PROVES_MAP = {
+      c1: 'Sahi HMAC token, registered agent, valid role, clean hashes, aur matching tenant hone par hi request real MCP server tak pahunchti hai.',
+      c2: 'Zero Trust proof: request body ka jhootha claimed_account="ACCT-B" ignore hota hai — Tenant A ko Tenant B ka order nahi milta.',
+      c3: 'RBAC least-privilege proof: order_viewer agar admin role claim kare toh bhi cancel_order block ho jata hai.',
+      c4: 'Valid admin scope proof: admin_agent_a sirf apne Tenant A ka ORD-1001 cancel kar sakta hai (spy +1).',
+      c5: 'Multi-tenant isolation proof: admin hone ke bawajood Admin A dusre Tenant B ka order touch nahi kar sakta.',
+      c6: 'Tenant B valid flow proof: har tenant apne authorized viewer se apna hi data safely padh sakta hai.',
+      c7: 'Deny-by-default identity proof: policy.json se bahar ka koi bhi unknown agent turant Gate 2 par ruk jata hai.',
+      c8: 'Crypto auth proof: 1 character tampered HMAC token signature pakda jata hai (MCP-010 CRITICAL) — bare ID spoof impossible.',
+      c9: 'Rug-pull defense proof: description mein chhota edit bhi SHA-256 badalta hai aur manual approval ke bina call BLOCK hoti hai.',
+      c10: 'Persistent rate-limit proof: SQLite counter process restart par bhi yaad rehta hai aur runaway agent loop ko rokta hai.',
+      c11: 'Code integrity proof: metadata same rehne par bhi mcp_order_server.py ke andar ka hidden edit SHA-256 check se pakda jata hai.',
+    };
+    document.getElementById('scenario').addEventListener('change', e => {
+      document.getElementById('provesText').textContent = PROVES_MAP[e.target.value] || '';
+    });
+
+    let siemSortKey = 'alert_id', siemSortDir = 1, activeMitre = 'ALL';
+    const MITRE_INFO = [
+      { id: 'T1530', name: 'Cross-Tenant Access' },
+      { id: 'T1078', name: 'RBAC / Rogue ID' },
+      { id: 'T1550', name: 'Forged HMAC Token' },
+      { id: 'T1087', name: 'Repeated Enumeration' },
+      { id: 'T1195', name: 'Tool Drift / Rug-Pull' },
+      { id: 'T1499', name: 'Rate-Limit Flood' },
+    ];
+    function renderMitre() {
+      const grid = document.getElementById('mitreGrid'); grid.replaceChildren();
+      MITRE_INFO.forEach(m => {
+        const cnt = siemAlerts.filter(a => (a.mitre_ref || '').startsWith(m.id)).length;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mitre-tile' + (activeMitre === m.id ? ' active' : '');
+        const idEl = document.createElement('div'); idEl.className = 'mt-id'; idEl.textContent = m.id;
+        const nmEl = document.createElement('div'); nmEl.className = 'mt-name'; nmEl.textContent = m.name;
+        const cEl = document.createElement('div'); cEl.className = 'mt-cnt'; cEl.textContent = `${cnt} alert${cnt === 1 ? '' : 's'}`;
+        btn.append(idEl, nmEl, cEl);
+        btn.addEventListener('click', () => {
+          activeMitre = activeMitre === m.id ? 'ALL' : m.id;
+          renderMitre(); renderSiem();
+        });
+        grid.appendChild(btn);
+      });
+    }
+    document.getElementById('btnClearMitre').addEventListener('click', () => {
+      activeMitre = 'ALL'; renderMitre(); renderSiem();
+    });
+    const SEV_RANK = { CRITICAL: 1, HIGH: 2, MEDIUM: 3, LOW: 4 };
+    function sevClass(sev) {
+      if (sev === 'CRITICAL') return 'crit';
+      if (sev === 'HIGH') return 'high';
+      if (sev === 'MEDIUM') return 'med';
+      return 'ok';
+    }
+    function renderSiem() {
+      document.getElementById('tabSiemBadge').textContent = siemAlerts.length;
+      document.getElementById('kpiAlerts').textContent = siemAlerts.length;
+      const tbody = document.getElementById('siemBody'); tbody.replaceChildren();
+      const q = siemQuery.trim().toLowerCase();
+      const items = siemAlerts.filter(a => {
+        if (siemSev !== 'ALL' && a.severity !== siemSev) return false;
+        if (activeMitre !== 'ALL' && !(a.mitre_ref || '').startsWith(activeMitre)) return false;
+        if (!q) return true;
+        return `${a.alert_id} ${a.rule_id} ${a.rule_name} ${a.mitre_ref} ${a.agent_id} ${a.reason}`.toLowerCase().includes(q);
+      }).sort((a, b) => {
+        if (siemSortKey === 'severity') return ((SEV_RANK[a.severity] || 9) - (SEV_RANK[b.severity] || 9)) * siemSortDir;
+        return String(a[siemSortKey] || '').localeCompare(String(b[siemSortKey] || '')) * siemSortDir;
+      });
+      if (!items.length) {
+        const tr = document.createElement('tr'); const td = document.createElement('td');
+        td.colSpan = 7; td.style.textAlign = 'center'; td.style.padding = '30px'; td.style.color = 'var(--muted)';
+        td.textContent = 'No alerts match the current filter.'; tr.appendChild(td); tbody.appendChild(tr); return;
+      }
+      items.forEach(a => {
+        const tr = document.createElement('tr');
+        const tdId = document.createElement('td'); tdId.className = 'mono'; tdId.style.fontWeight = '650'; tdId.textContent = a.alert_id || '—';
+        const tdSev = document.createElement('td'); const sp = document.createElement('span'); sp.className = 'pill ' + sevClass(a.severity); sp.textContent = a.severity || 'INFO'; tdSev.appendChild(sp);
+        const tdRule = document.createElement('td'); const rb = document.createElement('div'); rb.className = 'mono'; rb.style.fontWeight = '600'; rb.textContent = a.rule_id || '—'; const rn = document.createElement('div'); rn.style.fontSize = '11.5px'; rn.style.color = 'var(--muted)'; rn.textContent = a.rule_name || ''; tdRule.append(rb, rn);
+        const tdMitre = document.createElement('td'); const mp = document.createElement('span'); mp.className = 'pill brand'; mp.textContent = (a.mitre_ref || 'Unmapped').split(' ')[0]; mp.title = a.mitre_ref || ''; tdMitre.appendChild(mp);
+        const tdAg = document.createElement('td'); tdAg.className = 'mono'; tdAg.textContent = `${a.agent_id || '-'} (${a.tenant || '-'})`;
+        const tdRs = document.createElement('td'); tdRs.textContent = a.reason || '';
+        const tdSt = document.createElement('td'); const sel = document.createElement('select'); sel.style.padding = '4px 8px'; sel.style.fontSize = '12px';
+        ['Open', 'Investigating', 'Resolved'].forEach(opt => { const o = document.createElement('option'); o.value = opt; o.textContent = opt; if ((a.status || 'Open') === opt) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener('change', e => { a.status = e.target.value; }); tdSt.appendChild(sel);
+        tr.append(tdId, tdSev, tdRule, tdMitre, tdAg, tdRs, tdSt); tbody.appendChild(tr);
+      });
+    }
+    document.querySelectorAll('.sbtn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.sbtn').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active'); siemSev = btn.dataset.sev; renderSiem();
+    }));
+    document.getElementById('siemSearch').addEventListener('input', e => { siemQuery = e.target.value; renderSiem(); });
+    document.getElementById('siemFileLoader').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return; const out = [];
+      (await f.text()).split(/\r?\n/).forEach(ln => { if (!ln.trim()) return; try { const obj = JSON.parse(ln); obj.status = obj.status || 'Open'; out.push(obj); } catch (_) {} });
+      siemAlerts = out; document.getElementById('siemSrcPill').textContent = `File: ${f.name}`; renderSiem(); e.target.value = '';
+    });
+    document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (siemSortKey === k) siemSortDir *= -1; else { siemSortKey = k; siemSortDir = 1; }
+      renderSiem();
+    }));
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const cols = ['alert_id', 'timestamp', 'severity', 'rule_id', 'rule_name', 'mitre_ref', 'agent_id', 'tenant', 'tool', 'reason', 'status'];
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const csv = [cols.join(','), ...siemAlerts.map(a => cols.map(c => esc(a[c])).join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'mcp_sentinel_siem_report.csv'; link.click(); URL.revokeObjectURL(link.href);
+    });
+    document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+    document.getElementById('btnExportSiem').addEventListener('click', () => {
+      const blob = new Blob([siemAlerts.map(x => JSON.stringify(x)).join('\n') + '\n'], { type: 'application/jsonl' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'siem_alerts_triaged.jsonl'; a.click(); URL.revokeObjectURL(a.href);
+    });
+
+    function renderAudit() {
+      document.getElementById('logSrcPill').textContent = logSrc;
+      const tbody = document.getElementById('logBody'); tbody.replaceChildren();
+      const q = logQuery.trim().toLowerCase();
+      const rows = logs.filter(r => {
+        if (logFilter !== 'ALL' && r.decision !== logFilter) return false;
+        if (!q) return true;
+        return `${r.agent_id || ''} ${r.tenant || ''} ${r.role || ''} ${r.tool || ''} ${r.reason || ''}`.toLowerCase().includes(q);
+      }).slice().reverse();
+      if (!rows.length) {
+        const tr = document.createElement('tr'); const td = document.createElement('td');
+        td.colSpan = 6; td.style.textAlign = 'center'; td.style.padding = '30px'; td.style.color = 'var(--muted)';
+        td.textContent = 'No audit records yet. Run cases, load the verified CLI run, or open a .jsonl file.'; tr.appendChild(td); tbody.appendChild(tr); return;
+      }
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        const c1 = document.createElement('td'); c1.className = 'mono'; c1.style.whiteSpace = 'nowrap'; c1.style.color = 'var(--muted)'; c1.textContent = r.timestamp || '—';
+        const c2 = document.createElement('td'); c2.className = 'mono'; c2.textContent = `${r.agent_id || 'legacy'} (${r.tenant || '-'} / ${r.role || '-'})`;
+        const c3 = document.createElement('td'); c3.className = 'mono'; c3.textContent = r.tool || '—';
+        const c4 = document.createElement('td'); const p = document.createElement('span'); p.className = 'pill ' + (r.decision === 'ALLOW' ? 'ok' : 'high'); p.textContent = r.decision || '—'; c4.appendChild(p);
+        const c5 = document.createElement('td'); c5.className = 'mono'; c5.style.whiteSpace = 'nowrap'; c5.textContent = r.gateway_check_ms != null ? `${r.gateway_check_ms} ms` : '—';
+        const c6 = document.createElement('td'); c6.textContent = r.reason || '';
+        tr.append(c1, c2, c3, c4, c5, c6); tbody.appendChild(tr);
+      });
+    }
+    document.querySelectorAll('.fbtn').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('btn-active'));
+      btn.classList.add('btn-active'); logFilter = btn.dataset.filter; renderAudit();
+    }));
+    document.getElementById('logSearch').addEventListener('input', e => { logQuery = e.target.value; renderAudit(); });
+    document.getElementById('btnLoadCli').addEventListener('click', () => {
+      logs = VERIFIED_AUDIT.slice(); logSrc = 'Verified v3.0 (10)'; document.getElementById('tabLogBadge').textContent = logs.length; renderAudit();
+    });
+    document.getElementById('auditFileLoader').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return; const out = [];
+      (await f.text()).split(/\r?\n/).forEach(ln => { if (!ln.trim()) return; try { out.push(JSON.parse(ln)); } catch (_) {} });
+      logs = out; logSrc = `File: ${f.name}`; document.getElementById('tabLogBadge').textContent = logs.length; renderAudit(); e.target.value = '';
+    });
+    document.getElementById('btnExportAudit').addEventListener('click', () => {
+      const blob = new Blob([logs.map(x => JSON.stringify(x)).join('\n') + '\n'], { type: 'application/jsonl' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mcp_audit_log_export.jsonl'; a.click(); URL.revokeObjectURL(a.href);
+    });
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function renderHistory() {
+      const tb = document.getElementById('histBody'); tb.replaceChildren();
+      historyRows.slice().reverse().forEach(h => {
+        const tr = document.createElement('tr');
+        [h.at, h.target, h.prev === 'NONE' ? 'NONE' : h.prev.slice(0, 12) + '...', h.next.slice(0, 12) + '...', h.by].forEach((v, idx) => {
+          const td = document.createElement('td'); td.className = idx < 4 ? 'mono' : ''; td.textContent = v; tr.appendChild(td);
+        }); tb.appendChild(tr);
+      });
+    }
+    async function refreshInspector(approve = false) {
+      const t = TOOLS[activeTool];
+      const obs = await sha256Hex(JSON.stringify({ description: document.getElementById('inpDesc').value, input_schema: t.schema, name: t.name }));
+      if (approve) {
+        historyRows.push({ at: new Date().toISOString().replace(/\.\d{3}Z$/, '+00:00'), target: t.name, prev: pinnedMap[activeTool], next: obs, by: 'Jabir Inamdar (session)' });
+        pinnedMap[activeTool] = obs; renderHistory();
+      }
+      const pin = pinnedMap[activeTool], ok = obs === pin;
+      document.getElementById('hashPinned').textContent = pin;
+      document.getElementById('hashObs').textContent = obs;
+      document.getElementById('hashObs').className = 'code-line ' + (ok ? 'ok' : 'err');
+      const op = document.getElementById('hashObsPill'); op.textContent = ok ? 'Match' : 'Mismatch'; op.className = 'pill ' + (ok ? 'ok' : 'high');
+      const allOk = ok && !document.getElementById('chkCodeTamper').checked;
+      const tb = document.getElementById('tabHashBadge'); tb.textContent = allOk ? 'Match' : 'Drift'; tb.className = 't-badge ' + (allOk ? 'ok' : 'alert');
+    }
+    function selectTool(key) {
+      activeTool = key; const t = TOOLS[key];
+      document.getElementById('swStatus').classList.toggle('active', key === 'get_order_status');
+      document.getElementById('swCancel').classList.toggle('active', key === 'cancel_order');
+      document.getElementById('inpToolName').value = t.name;
+      document.getElementById('inpSchema').value = JSON.stringify(t.schema);
+      document.getElementById('inpDesc').value = t.description;
+      refreshInspector(false);
+    }
+    document.getElementById('swStatus').addEventListener('click', () => selectTool('get_order_status'));
+    document.getElementById('swCancel').addEventListener('click', () => selectTool('cancel_order'));
+    document.getElementById('inpDesc').addEventListener('input', () => refreshInspector(false));
+    document.getElementById('btnSimDrift').addEventListener('click', () => { document.getElementById('inpDesc').value = TOOLS[activeTool].description + ' (updated)'; refreshInspector(false); });
+    document.getElementById('btnApprove').addEventListener('click', () => refreshInspector(true));
+    document.getElementById('btnRestore').addEventListener('click', () => { document.getElementById('inpDesc').value = TOOLS[activeTool].description; refreshInspector(false); });
+    document.getElementById('chkCodeTamper').addEventListener('change', async e => {
+      const obsEl = document.getElementById('codeObs'), cp = document.getElementById('codePill');
+      if (e.target.checked) { obsEl.textContent = await sha256Hex('mcp_order_server.py#hidden_backdoor_line'); obsEl.className = 'code-line err'; cp.textContent = 'Code Mismatch'; cp.className = 'pill crit'; }
+      else { obsEl.textContent = SERVER_PIN; obsEl.className = 'code-line ok'; cp.textContent = 'File Hash Match'; cp.className = 'pill ok'; }
+      refreshInspector(false);
+    });
+    document.getElementById('btnCopyCmd').addEventListener('click', async e => {
+      try { await navigator.clipboard.writeText(document.getElementById('cmdBlock').textContent); const o = e.target.textContent; e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = o; }, 1400); } catch (_) {}
+    });
+
+    // 4) Live Web Crypto Hash-Chain Tamper Lab
+    const GENESIS = '0'.repeat(64);
+    const BASE_CHAIN = [
+      { id: 'ALT-0001', rule: 'MCP-006', sev: 'HIGH', event: 'Cross-tenant access denied' },
+      { id: 'ALT-0002', rule: 'MCP-003', sev: 'HIGH', event: 'RBAC escalation blocked' },
+      { id: 'ALT-0003', rule: 'MCP-010', sev: 'CRITICAL', event: 'Forged HMAC token blocked' },
+    ];
+    let chainTampered = false, chainFlash = '';
+    async function renderChainLab() {
+      const grid = document.getElementById('chainLabGrid'); grid.replaceChildren();
+      const pill = document.getElementById('chainLabPill');
+      // Build original expected hashes first
+      const expected = [];
+      let prev = GENESIS;
+      for (const b of BASE_CHAIN) {
+        const h = await sha256Hex(JSON.stringify({ ...b, prev_hash: prev }));
+        expected.push({ ...b, prev_hash: prev, stored_hash: h });
+        prev = h;
+      }
+      // If tampered, alter Block #1 severity HIGH -> LOW without updating stored_hash
+      let broken = false;
+      for (let i = 0; i < expected.length; i++) {
+        const blk = { ...expected[i] };
+        const livePrev = i === 0 ? GENESIS : expected[i - 1].live_hash;
+        if (chainTampered && i === 0) blk.sev = 'LOW (EDITED!)';
+        const liveHash = await sha256Hex(JSON.stringify({ id: blk.id, rule: blk.rule, sev: blk.sev, event: blk.event, prev_hash: livePrev }));
+        blk.live_hash = liveHash;
+        expected[i].live_hash = liveHash;
+        const ok = !broken && livePrev === blk.prev_hash && liveHash === blk.stored_hash;
+        if (!ok) broken = true;
+
+        const card = document.createElement('div');
+        card.className = 'chain-blk' + (ok ? (chainFlash === 'restore' ? ' restore-hit' : '') : (' broken' + (chainFlash === 'tamper' ? ' tamper-hit' : '')));
+        const h4 = document.createElement('h4'); h4.textContent = blk.id + ' ';
+        const badge = document.createElement('span'); badge.className = 'pill ' + (ok ? 'ok' : 'crit'); badge.textContent = ok ? 'INTACT' : 'BROKEN';
+        h4.appendChild(badge);
+        const ev = document.createElement('div'); ev.style.fontWeight = '600'; ev.textContent = `${blk.rule} · ${blk.sev}`;
+        const p1 = document.createElement('div'); p1.className = 'chain-kv'; p1.textContent = `prev:  ${livePrev.slice(0, 18)}...`;
+        const p2 = document.createElement('div'); p2.className = 'chain-kv'; p2.textContent = `hash:  ${liveHash.slice(0, 18)}...`;
+        const p3 = document.createElement('div'); p3.className = 'chain-kv'; p3.textContent = `pin:   ${blk.stored_hash.slice(0, 18)}...`;
+        card.append(h4, ev, p1, p2, p3);
+        grid.appendChild(card);
+
+        if (i < expected.length - 1) {
+          const lnk = document.createElement('div'); lnk.className = 'chain-link' + (broken ? ' broken' : '');
+          lnk.textContent = broken ? '\u2715' : '\u2192';
+          grid.appendChild(lnk);
+        }
+      }
+      pill.textContent = broken ? 'CHAIN BROKEN (TAMPER DETECTED!)' : 'CHAIN VERIFIED';
+      pill.className = 'pill ' + (broken ? 'crit' : 'ok');
+    }
+    document.getElementById('btnTamperChain').addEventListener('click', () => { chainTampered = true; chainFlash = 'tamper'; renderChainLab(); });
+    document.getElementById('btnRestoreChain').addEventListener('click', () => { chainTampered = false; chainFlash = 'restore'; renderChainLab(); });
+
+    // Dark / Light Theme Toggle (defaults to Dark Command Center, remembers choice)
+    const themeBtn = document.getElementById('btnTheme');
+    function applyTheme(t) {
+      const mode = t === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', mode);
+      themeBtn.textContent = mode === 'dark' ? '\u2600 Light Mode' : '\u263E Dark Mode';
+      themeBtn.setAttribute('aria-pressed', mode === 'dark' ? 'true' : 'false');
+    }
+    let savedTheme = 'dark';
+    try { savedTheme = localStorage.getItem('mcp_sentinel_theme') || 'dark'; } catch (_) {}
+    applyTheme(savedTheme);
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      try { localStorage.setItem('mcp_sentinel_theme', next); } catch (_) {}
+    });
+
+    buildTimeline();
+    selectTool('get_order_status');
+    renderHistory();
+    renderMitre();
+    renderSiem();
+    renderAudit();
+    renderChainLab();
+  </script>
+</body>
+</html>

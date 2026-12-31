@@ -1,0 +1,42 @@
+services:
+  mcp-sentinel-api:
+    build: .
+    container_name: mcp-sentinel-api
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      MCP_SENTINEL_SECRET: "${MCP_SENTINEL_SECRET:?Set MCP_SENTINEL_SECRET in .env}"
+      MCP_DATA_DIR: "/data"
+    volumes:
+      - sentinel_data:/data
+    networks:
+      - sentinel_net
+
+  siem-collector:
+    build: .
+    container_name: mcp-siem-collector
+    restart: unless-stopped
+    command:
+      - python
+      - siem_forwarder.py
+      - --serve
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8765"
+      - --store-file
+      - /data/received_alerts.jsonl
+    environment:
+      MCP_SIEM_TOKEN: "${MCP_SIEM_TOKEN:?Set MCP_SIEM_TOKEN in .env}"
+    volumes:
+      - sentinel_data:/data
+    networks:
+      - sentinel_net
+
+volumes:
+  sentinel_data:
+
+networks:
+  sentinel_net:
+    driver: bridge

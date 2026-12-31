@@ -1,0 +1,41 @@
+MCP Sentinel ki ahmiyat ko darshate hain ye 10 points:
+
+1. 
+
+**Real-Time Guard:** Yeh AI agents aur tools ke beech real-time firewall ka kaam karta hai.
+
+2. 
+
+**Automatic Blocking:** Bina human intervention ke galat requests ko turant block karta hai.
+
+3. 
+
+**Tool Allowlist:** sirf approved tools (jaise `get_order_status`) ko hi chalne deta hai.
+
+4. 
+
+**Trusted Identity:** Agent ko verify karta hai taaki koi rogue agent access na le sake.
+
+5. 
+
+**Cross-Account Protection:** Cross-account data spoofing ko rokta hai.
+
+6. 
+
+**SHA-256 Integrity:** Tool ki definition badalne par turant block karta hai (1 letter bhi change nahi ho sakta).
+
+7. 
+
+**Audit Logging:** Har decision ka permanent secret-free JSONL log maintain karta hai.
+
+8. 
+
+**Zero Cloud Risk:** Poora data local machine par rehta hai.
+
+9. 
+
+**Server Shielding:** Blocked requests server tak pahunchti hi nahi.
+
+10. 
+
+**Interview Ready:** Least-privilege aur zero-trust security ka live working proof.

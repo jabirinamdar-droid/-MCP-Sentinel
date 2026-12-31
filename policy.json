@@ -1,0 +1,21 @@
+{
+  "policy_version": 3,
+  "description": "External fail-closed policy for MCP-Sentinel v3.0 (edit agents/roles here without changing Python code).",
+  "rate_limit": {
+    "max_requests": 4,
+    "window_seconds": 60
+  },
+  "trusted_agents": {
+    "demo_agent": { "tenant": "ACCT-A", "role": "order_viewer" },
+    "admin_agent_a": { "tenant": "ACCT-A", "role": "order_admin" },
+    "viewer_agent_b": { "tenant": "ACCT-B", "role": "order_viewer" }
+  },
+  "role_permissions": {
+    "order_viewer": ["get_order_status"],
+    "order_admin": ["get_order_status", "cancel_order"]
+  },
+  "order_owners": {
+    "ORD-1001": "ACCT-A",
+    "ORD-1002": "ACCT-B"
+  }
+}

@@ -1,0 +1,17 @@
+# Python virtual environment & bytecode
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local secrets & runtime state (NEVER commit to GitHub!)
+.sentinel_secret
+rate_limit_state.db
+siem_receiver/
+tmp*.json
+
+# OS / Editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+
+.env
