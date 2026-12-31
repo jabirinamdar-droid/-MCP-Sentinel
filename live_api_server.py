@@ -32,6 +32,7 @@ from pathlib import Path
 from mcp.client.session import ClientSession
 from mcp.client.stdio import stdio_client
 
+from cloud_store import init_cloud_rate_limiter, init_postgres_log_store
 from hardening import (
     PersistentRateLimiter,
     get_demo_signing_secret,
@@ -103,11 +104,23 @@ class SentinelApiContext:
         self.server_script = Path(server_script)
         self.max_requests = int(max_requests if max_requests is not None else RATE_LIMIT_CFG["max_requests"])
         self.window_seconds = float(window_seconds if window_seconds is not None else RATE_LIMIT_CFG["window_seconds"])
-        self.rate_limiter = PersistentRateLimiter(
-            self.rate_db,
+        self.rate_limiter, self.rate_limit_backend = init_cloud_rate_limiter(
+            os.environ.get("REDIS_URL", ""),
+            lambda: PersistentRateLimiter(
+                self.rate_db,
+                max_requests=self.max_requests,
+                window_seconds=self.window_seconds,
+            ),
             max_requests=self.max_requests,
             window_seconds=self.window_seconds,
         )
+        self.pg_store, self.log_backend = init_postgres_log_store(os.environ.get("DATABASE_URL", ""))
+        if self.pg_store is not None:
+            try:
+                self.pg_store.restore_jsonl("audit_log", self.audit_log)
+                self.pg_store.restore_jsonl("siem_alerts", self.siem_log)
+            except Exception as exc:
+                sys.stderr.write(f"[cloud-store] Restore warning: {exc}\n")
         self.siem_engine = SiemAlertEngine(alert_file=self.siem_log)
         self.lock = threading.Lock()
 
@@ -145,6 +158,12 @@ class SentinelApiContext:
         # Serialize SQLite/hash-chain appends so concurrent requests never break prev_hash order.
         with self.lock:
             res = asyncio.run(_run())
+            if self.pg_store is not None:
+                try:
+                    self.pg_store.sync_jsonl("audit_log", self.audit_log)
+                    self.pg_store.sync_jsonl("siem_alerts", self.siem_log)
+                except Exception as exc:
+                    sys.stderr.write(f"[cloud-store] Sync warning: {exc}\n")
             res["spy_count"] = read_spy_count(self.spy_file)
             return res
 
@@ -278,6 +297,10 @@ def make_handler(ctx: SentinelApiContext):
                         "security": {
                             "admin_auth": "bearer_required" if admin_token else "open_demo",
                             "token_issuer_enabled": not disable_demo_token,
+                        },
+                        "storage": {
+                            "logs": ctx.log_backend,
+                            "rate_limit": ctx.rate_limit_backend,
                         },
                         "rate_limit": {"max_requests": ctx.max_requests, "window_seconds": ctx.window_seconds},
                         "trusted_agents": list(TRUSTED_AGENTS.keys()),
