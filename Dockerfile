@@ -8,7 +8,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY hardening.py integrity.py soc_controls.py policy.json approved_baseline.json ./
-COPY mcp_order_server.py mcp_sentinel_gateway.py siem_forwarder.py live_api_server.py ./
+COPY mcp_order_server.py mcp_sentinel_gateway.py siem_forwarder.py live_api_server.py mcp_sentinel_preview.html ./
 
 RUN mkdir -p /data && chown -R sentinel:sentinel /app /data
 USER sentinel

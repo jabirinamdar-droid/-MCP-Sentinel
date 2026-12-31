@@ -188,11 +188,47 @@ def make_handler(ctx: SentinelApiContext):
                 return None, "JSON body must be an object"
             return data, None
 
+        def _send_html(self, status: int, content: bytes):
+            self.send_response(status)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(content)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(content)
+
+        def do_HEAD(self):
+            path = self.path.split("?", 1)[0]
+            if path in ("/", "/index.html", "/api/health"):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8" if path in ("/", "/index.html") else "application/json; charset=utf-8")
+                self.send_header("X-Content-Type-Options", "nosniff")
+                self.end_headers()
+                return
+            self.send_response(404)
+            self.end_headers()
+
         def do_OPTIONS(self):
             self._send_json(200, {"ok": True})
 
         def do_GET(self):
             path = self.path.split("?", 1)[0]
+            if path in ("/", "/index.html"):
+                html_path = BASE_DIR / "mcp_sentinel_preview.html"
+                if html_path.is_file():
+                    return self._send_html(200, html_path.read_bytes())
+                return self._send_json(
+                    200,
+                    {
+                        "service": "mcp-sentinel-live-api",
+                        "status": "ok",
+                        "endpoints": {
+                            "GET": ["/api/health", "/api/alerts", "/api/audit", "/api/spy"],
+                            "POST": ["/api/token", "/api/evaluate", "/api/verify-logs", "/api/reset-rate-limit"],
+                        },
+                    },
+                )
+
             if path == "/api/health":
                 with ctx.lock:
                     payload = {
