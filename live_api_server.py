@@ -168,6 +168,8 @@ def make_handler(ctx: SentinelApiContext):
             self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
             self.end_headers()
             self.wfile.write(raw)
 
@@ -194,6 +196,9 @@ def make_handler(ctx: SentinelApiContext):
             self.send_header("Content-Length", str(len(content)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
             self.end_headers()
             self.wfile.write(content)
 
@@ -234,7 +239,7 @@ def make_handler(ctx: SentinelApiContext):
                     payload = {
                         "status": "ok",
                         "service": "mcp-sentinel-live-api",
-                        "version": "4.0-local-bridge",
+                        "version": "4.0.0",
                         "rate_limit": {"max_requests": ctx.max_requests, "window_seconds": ctx.window_seconds},
                         "trusted_agents": list(TRUSTED_AGENTS.keys()),
                         "orders": list(ORDER_OWNERS.keys()),
