@@ -19,11 +19,13 @@ Usage:
 
 import argparse
 import asyncio
+import hmac
 import json
 import os
 import ssl
 import sys
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -148,7 +150,40 @@ class SentinelApiContext:
 
 
 def make_handler(ctx: SentinelApiContext):
+    admin_token = os.environ.get("MCP_ADMIN_TOKEN", "").strip()
+    disable_demo_token = os.environ.get("MCP_DISABLE_DEMO_TOKEN", "").strip().lower() in ("1", "true", "yes")
+    token_hits: dict[str, list[float]] = {}
+    token_hits_lock = threading.Lock()
+    token_rate_max = int(os.environ.get("MCP_TOKEN_RATE_MAX", "10"))
+    token_rate_window = 60.0
+
     class Handler(BaseHTTPRequestHandler):
+        def _client_ip(self) -> str:
+            xff = (self.headers.get("X-Forwarded-For") or "").split(",", 1)[0].strip()
+            return xff or (self.client_address[0] if self.client_address else "unknown")
+
+        def _require_admin(self) -> bool:
+            if not admin_token:
+                return True
+            auth = (self.headers.get("Authorization") or "").strip()
+            supplied = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+            if supplied and hmac.compare_digest(supplied, admin_token):
+                return True
+            self._send_json(401, {"error": "Unauthorized: valid Bearer MCP_ADMIN_TOKEN required"})
+            return False
+
+        def _allow_token_issue(self) -> bool:
+            now = time.time()
+            ip = self._client_ip()
+            with token_hits_lock:
+                recent = [t for t in token_hits.get(ip, []) if now - t < token_rate_window]
+                if len(recent) >= token_rate_max:
+                    token_hits[ip] = recent
+                    return False
+                recent.append(now)
+                token_hits[ip] = recent
+                return True
+
         def log_message(self, fmt, *args):
             # Quiet clean logs (avoid dumping tokens/payloads).
             sys.stderr.write(f"[live-api] {self.address_string()} - {fmt % args}\n")
@@ -240,6 +275,10 @@ def make_handler(ctx: SentinelApiContext):
                         "status": "ok",
                         "service": "mcp-sentinel-live-api",
                         "version": "4.0.0",
+                        "security": {
+                            "admin_auth": "bearer_required" if admin_token else "open_demo",
+                            "token_issuer_enabled": not disable_demo_token,
+                        },
                         "rate_limit": {"max_requests": ctx.max_requests, "window_seconds": ctx.window_seconds},
                         "trusted_agents": list(TRUSTED_AGENTS.keys()),
                         "orders": list(ORDER_OWNERS.keys()),
@@ -252,16 +291,22 @@ def make_handler(ctx: SentinelApiContext):
                 return self._send_json(200, payload)
 
             if path == "/api/alerts":
+                if not self._require_admin():
+                    return
                 with ctx.lock:
                     rows = _read_jsonl(ctx.siem_log)
                 return self._send_json(200, {"count": len(rows), "alerts": rows})
 
             if path == "/api/audit":
+                if not self._require_admin():
+                    return
                 with ctx.lock:
                     rows = _read_jsonl(ctx.audit_log)
                 return self._send_json(200, {"count": len(rows), "entries": rows})
 
             if path == "/api/spy":
+                if not self._require_admin():
+                    return
                 with ctx.lock:
                     cnt = read_spy_count(ctx.spy_file)
                 return self._send_json(200, {"count": cnt})
@@ -275,11 +320,20 @@ def make_handler(ctx: SentinelApiContext):
                 return self._send_json(400, {"error": err})
 
             if path == "/api/token":
-                # Local demo helper ONLY — never expose an unauthenticated token issuer in production.
+                if disable_demo_token:
+                    return self._send_json(
+                        403,
+                        {"error": "Token issuer disabled (MCP_DISABLE_DEMO_TOKEN=true). Use an external OAuth2/OIDC provider."},
+                    )
+                if not self._allow_token_issue():
+                    return self._send_json(429, {"error": "Rate limit exceeded for /api/token"})
                 agent_id = str(body.get("agent_id", "")).strip()
                 if not agent_id:
                     return self._send_json(400, {"error": "agent_id is required"})
-                ttl = min(3600, max(10, int(body.get("ttl_seconds", 300))))
+                try:
+                    ttl = min(3600, max(10, int(body.get("ttl_seconds", 300))))
+                except (TypeError, ValueError):
+                    return self._send_json(400, {"error": "ttl_seconds must be an integer"})
                 token = issue_agent_token(agent_id, ctx.signing_secret, ttl_seconds=ttl)
                 return self._send_json(200, {"agent_id": agent_id, "ttl_seconds": ttl, "token": token})
 
@@ -316,6 +370,8 @@ def make_handler(ctx: SentinelApiContext):
                 return self._send_json(200 if ok_all else 409, {"ok": ok_all, "chains": res})
 
             if path == "/api/reset-rate-limit":
+                if not self._require_admin():
+                    return
                 with ctx.lock:
                     ctx.rate_limiter.reset()
                 return self._send_json(200, {"ok": True, "message": "SQLite rate limiter reset"})
