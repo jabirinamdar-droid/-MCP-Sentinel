@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MCP-Sentinel v3.0 — Cyber Security Command Console</title>
+  <title>MCP-Sentinel v4.0 — Cyber Security Command Console</title>
   <style>
     :root {
       --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, Roboto, "Noto Sans Devanagari", Arial, sans-serif;
@@ -642,7 +642,7 @@
         </div>
         <div>
           <div class="brand-title">MCP-SENTINEL &middot; CYBER SECURITY CONSOLE</div>
-          <div class="brand-sub">Pre-Execution AI Tool Security Gateway &amp; SOC Alert Monitoring &nbsp;|&nbsp; Version 3.0 (Hardened Edition)</div>
+          <div class="brand-sub">Pre-Execution AI Tool Security Gateway &amp; SOC Alert Monitoring &nbsp;|&nbsp; Version 4.0 (Hardened Edition)</div>
         </div>
       </div>
 
@@ -661,7 +661,7 @@
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="siem">SIEM Alerts <span id="tabSiemBadge" class="t-badge alert">8</span></button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="integrity">Integrity Control <span id="tabHashBadge" class="t-badge ok">Match</span></button>
         <button class="tab-btn" role="tab" aria-selected="false" data-tab="audit">Audit Register <span id="tabLogBadge" class="t-badge">0</span></button>
-        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tests">Verification &amp; Files <span class="t-badge ok">23/23</span></button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tests">Verification &amp; Files <span class="t-badge ok">26/26</span></button>
       </nav>
     </div>
   </header>
@@ -673,20 +673,20 @@
         <h1>AI Tool Access &amp; SOC Monitoring Console</h1>
         <p>7 deterministic security gates &middot; HMAC token auth &middot; SQLite rate limits &middot; SHA-256 log chain &middot; HTTP SIEM forwarding.</p>
       </div>
-      <div class="status-chip">CHAIN VERIFIED &middot; 23/23 PASSING</div>
+      <div class="status-chip">CHAIN VERIFIED &middot; 26/26 PASSING</div>
     </div>
 
     <!-- KPI Strip -->
     <section class="grid-4" aria-label="Security posture">
       <div class="kpi k-total">
-        <div class="kpi-top"><span>Live Demo Cases</span><span>v3.0</span></div>
+        <div class="kpi-top"><span>Live Scenarios</span><span>v4.0</span></div>
         <div class="kpi-val">10</div>
         <div class="kpi-foot">3 allowed &middot; 7 blocked pre-exec</div>
       </div>
       <div class="kpi k-ok">
         <div class="kpi-top"><span>Automated Tests</span><span>unittest</span></div>
-        <div class="kpi-val ok">23/23</div>
-        <div class="kpi-foot">5 suites incl. SIEM forwarder</div>
+        <div class="kpi-val ok">26/26</div>
+        <div class="kpi-foot">6 suites incl. Live API &amp; SIEM</div>
       </div>
       <div class="kpi k-alert">
         <div class="kpi-top"><span>SIEM Alerts</span><span>chained</span></div>
@@ -754,7 +754,7 @@
             <div id="arr1" class="arr">&rarr;</div>
 
             <div id="stGate" class="stage">
-              <div class="stage-k">2. Gateway v3.0 &mdash; 7 Pre-Execution Checks</div>
+              <div class="stage-k">2. Gateway v4.0 &mdash; 7 Pre-Execution Checks</div>
               <div class="stage-t">Hardened Policy Engine</div>
               <div class="checks">
                 <div id="ck1" class="chk"><span>1. HMAC token auth</span><span id="cv1" class="st">&mdash;</span></div>
@@ -859,7 +859,7 @@
       <div class="card" style="margin-bottom:0;">
         <div class="card-head">
           <div>
-            <div class="card-title">SOC Alert Triage Queue <span id="siemSrcPill" class="pill brand" style="margin-left:6px;">Verified v3.0 (8)</span> <span class="pill ok">CHAIN VERIFIED</span></div>
+            <div class="card-title">SOC Alert Triage Queue <span id="siemSrcPill" class="pill brand" style="margin-left:6px;">Verified v4.0 (8)</span> <span class="pill ok">CHAIN VERIFIED</span></div>
             <div class="card-sub">Splunk HEC / Microsoft Sentinel-ready alerts with MITRE ATT&amp;CK mapping and analyst status.</div>
           </div>
           <div class="row">
@@ -1031,8 +1031,8 @@
 
       <div class="card">
         <div class="card-head">
-          <div><div class="card-title">Repository Inventory &mdash; <code>Desktop\MCP Sentinal\</code></div><div class="card-sub">All v3.0 hardening modules, SIEM HTTP collector, logs, and automated test suites.</div></div>
-          <span class="pill ok">23/23 Verified</span>
+          <div><div class="card-title">Repository Inventory &mdash; <code>MCP-Sentinel/</code></div><div class="card-sub">All v4.0 hardening modules, live API server, SIEM HTTP collector, logs, and automated test suites.</div></div>
+          <span class="pill ok">26/26 Verified</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -1578,7 +1578,7 @@ Alert: ALT-0005 | severity edited HIGH -> LOW (entry_hash mismatch!)
     }));
     document.getElementById('logSearch').addEventListener('input', e => { logQuery = e.target.value; renderAudit(); });
     document.getElementById('btnLoadCli').addEventListener('click', () => {
-      logs = VERIFIED_AUDIT.slice(); logSrc = 'Verified v3.0 (10)'; document.getElementById('tabLogBadge').textContent = logs.length; renderAudit();
+      logs = VERIFIED_AUDIT.slice(); logSrc = 'Verified v4.0 (10)'; document.getElementById('tabLogBadge').textContent = logs.length; renderAudit();
     });
     document.getElementById('auditFileLoader').addEventListener('change', async e => {
       const f = e.target.files[0]; if (!f) return; const out = [];
